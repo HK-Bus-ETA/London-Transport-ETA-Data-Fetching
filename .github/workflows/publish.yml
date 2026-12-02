@@ -1,0 +1,82 @@
+name: Publish London transport data
+
+on:
+  schedule:
+    - cron: '0 4 * * *'
+      timezone: Europe/London
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: london-data-pages
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Restore rail geometry cache
+        uses: actions/cache@v5
+        with:
+          path: site/rail-track-sources
+          key: osm-rail-v1-${{ github.run_id }}
+          restore-keys: osm-rail-v1-
+      - name: Generate the catalogue
+        env:
+          TFL_APP_KEY: ${{ secrets.TFL_APP_KEY }}
+        run: python generate_london_catalogue.py site
+      - name: Validate and stage public data
+        shell: python
+        run: |
+          import hashlib
+          import json
+          from pathlib import Path
+          import shutil
+
+          site = Path("site")
+          manifest = json.loads((site / "manifest.json").read_bytes())
+          version = manifest["version"]
+          catalogue = (site / f"data-{version}.json").read_bytes()
+          if hashlib.sha256(catalogue).hexdigest() != version:
+              raise SystemExit("Catalogue hash does not match the manifest")
+          data = json.loads(catalogue)
+          routes = data["routes"].values()
+          if not any(r["operator"] == "buses" for r in routes) or not any(r["operator"] != "buses" for r in routes):
+              raise SystemExit("Expected both bus and rail routes")
+          if any(not r["stops"] or any(s not in data["stops"] for s in r["stops"]) for r in routes):
+              raise SystemExit("A route refers to missing stops")
+
+          public = Path("public")
+          public.mkdir()
+          for name in ("manifest.json", f"data-{version}.json"):
+              shutil.copyfile(site / name, public / name)
+          for name in ("bus-journey-times", "rail-waypoints", "rail-waypoints-osm"):
+              source = site / name
+              if source.is_dir():
+                  shutil.copytree(source, public / name)
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+
+  deploy:
+    needs: generate
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

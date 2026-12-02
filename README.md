@@ -1,2 +1,9 @@
-# London-Transport-ETA-Data-Fetching
-Daily Fetches London Transport Data from Transport for London.
+# London Transport ETA data
+
+GitHub Actions generates the static catalogue at 04:00 Europe/London each day and publishes it to GitHub Pages. Run **Publish London transport data** manually from Actions to refresh it on demand.
+
+The app reads [manifest.json](https://data.londontransporteta.co.uk/manifest.json) to locate the versioned catalogue. Pages also serves bus journey times and rail waypoints. The app requests live arrivals directly from TfL.
+
+To generate a local catalogue, run `python3 generate_london_catalogue.py site`. The workflow accepts an optional `TFL_APP_KEY` repository secret for the registered TfL quota. Without it, the generator uses its lower anonymous request rate.
+
+The catalogue uses [TfL open data](https://tfl.gov.uk/info-for/open-data-users/). OpenStreetMap fallback waypoints use data from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
