@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
-      contents: read
+      contents: write
     steps:
       - uses: actions/checkout@v6
         with:
@@ -64,19 +64,36 @@ jobs:
               source = site / name
               if source.is_dir():
                   shutil.copytree(source, public / name)
-      - uses: actions/upload-pages-artifact@v4
+      - name: Publish files to the data branch
+        uses: JamesIves/github-pages-deploy-action@v4
         with:
-          path: public
+          branch: data
+          folder: public
+          commit-message: Update London transport catalogue
+          clean: true
+          force: false
 
   deploy:
     needs: generate
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: data
+          persist-credentials: false
+      - name: Package the published branch
+        run: |
+          mkdir public
+          git archive HEAD | tar -x -C public
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
       - id: deployment
         uses: actions/deploy-pages@v4

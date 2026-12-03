@@ -7,3 +7,5 @@ The app reads [manifest.json](https://data.londontransporteta.co.uk/manifest.jso
 To generate a local catalogue, run `python3 generate_london_catalogue.py site`. The workflow accepts an optional `TFL_APP_KEY` repository secret for the registered TfL quota. Without it, the generator uses its lower anonymous request rate.
 
 The catalogue uses [TfL open data](https://tfl.gov.uk/info-for/open-data-users/). OpenStreetMap fallback waypoints use data from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+
+The daily workflow commits the public snapshot to the [`data` branch](https://github.com/HK-Bus-ETA/London-Transport-ETA-Data-Fetching/tree/data). GitHub Pages deploys the files checked out from that branch in the same workflow.
