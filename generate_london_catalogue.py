@@ -24,6 +24,8 @@ import xml.etree.ElementTree as ET
 import zipfile
 from zoneinfo import ZoneInfo
 
+from london_station_info import TOPOLOGY_PATH, build_station_info, read_stations
+
 
 API = "https://api.tfl.gov.uk"
 IBUS = "https://ibus.data.tfl.gov.uk"
@@ -943,8 +945,20 @@ def generate(args):
     rail_sequences = refresh_rail(catalogue, client) if not args.routes else None
     if any(route["operator"] != OPERATOR for route in catalogue["routes"].values()):
         publish_rail_waypoints(catalogue, args.output_dir, client, rail_sequences)
+        update_rail_station_info(catalogue, client)
     output = publish(catalogue, args.output_dir)
     print(f"Wrote {len(catalogue['routes'])} patterns and {len(catalogue['stops'])} stop IDs to {output}")
+
+
+def update_rail_station_info(catalogue, client):
+    try:
+        points = read_stations(client, RAIL_MODES)
+        info = build_station_info(catalogue, points, download(f"{API}/{TOPOLOGY_PATH}"))
+        if info:
+            catalogue["railStationInfo"] = info
+        print(f"Matched station facilities, access and fare zones for {len(info)} station IDs", flush=True)
+    except (RuntimeError, OSError, KeyError, ValueError, zipfile.BadZipFile) as error:
+        print(f"TfL station metadata unavailable: {error}", file=sys.stderr)
 
 
 def publish(catalogue, output_dir):
@@ -983,6 +997,7 @@ def main():
                 client = TflClient(app_key, args.requests_per_minute or (450 if app_key else 45))
                 rail_sequences = refresh_rail(catalogue, client)
                 publish_rail_waypoints(catalogue, args.output_dir, client, rail_sequences)
+                update_rail_station_info(catalogue, client)
             else:
                 if args.refresh_bus_branches:
                     app_key = os.environ.get("TFL_APP_KEY")
