@@ -29,6 +29,7 @@ from london_station_info import TOPOLOGY_PATH, build_station_info, read_stations
 
 API = "https://api.tfl.gov.uk"
 IBUS = "https://ibus.data.tfl.gov.uk"
+BANK_HOLIDAYS = "https://www.gov.uk/bank-holidays.json"
 OPERATOR = "buses"
 RAIL_MODES = ("tube", "dlr", "overground", "elizabeth-line", "tram")
 USER_AGENT = "LondonTransportETA/1.0"
@@ -961,7 +962,20 @@ def update_rail_station_info(catalogue, client):
         print(f"TfL station metadata unavailable: {error}", file=sys.stderr)
 
 
+def refresh_bank_holidays(catalogue):
+    try:
+        events = json.loads(download(BANK_HOLIDAYS))["england-and-wales"]["events"]
+        holidays = sorted({date.fromisoformat(event["date"]).isoformat() for event in events})
+        if not holidays:
+            raise ValueError("The England and Wales holiday list is empty")
+    except (OSError, KeyError, TypeError, ValueError) as error:
+        print(f"GOV.UK bank holidays unavailable: {error}", file=sys.stderr)
+        return
+    catalogue["holidays"] = holidays
+
+
 def publish(catalogue, output_dir):
+    refresh_bank_holidays(catalogue)
     for stop in catalogue["stops"].values():
         letter = stop.get("letter", "").strip()
         if letter:
@@ -971,7 +985,7 @@ def publish(catalogue, output_dir):
     filename = f"data-{version}.json"
     output_dir.mkdir(parents=True, exist_ok=True)
     write_atomic(output_dir / filename, content)
-    manifest = {"version": version, "updatedTime": time.time_ns() // 1_000_000}
+    manifest = {"version": version, "updatedTime": time.time_ns() // 1_000_000, "size": len(content)}
     write_atomic(output_dir / "manifest.json", encode(manifest))
     return output_dir / filename
 
