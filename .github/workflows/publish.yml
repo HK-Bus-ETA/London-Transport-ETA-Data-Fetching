@@ -1,6 +1,9 @@
 name: Publish London transport data
 
 on:
+  push:
+    branches: [main]
+    paths: [PRIVACY_POLICY.html]
   schedule:
     - cron: '0 4 * * *'
       timezone: Europe/London
@@ -14,6 +17,7 @@ concurrency:
 
 jobs:
   generate:
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
@@ -58,6 +62,7 @@ jobs:
 
           public = Path("public")
           public.mkdir()
+          shutil.copyfile("PRIVACY_POLICY.html", public / "PRIVACY_POLICY.html")
           for name in ("manifest.json", f"data-{version}.json"):
               shutil.copyfile(site / name, public / name)
           for name in ("bus-journey-times", "rail-waypoints", "rail-waypoints-osm"):
@@ -73,8 +78,29 @@ jobs:
           clean: true
           force: false
 
+  publish-policy:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Stage the privacy policy
+        run: install -D -m 644 PRIVACY_POLICY.html public/PRIVACY_POLICY.html
+      - name: Publish the privacy policy to the data branch
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          branch: data
+          folder: public
+          commit-message: Update the London Transport ETA privacy policy
+          clean: false
+          force: false
+
   deploy:
-    needs: generate
+    needs: [generate, publish-policy]
+    if: ${{ !cancelled() && (needs.generate.result == 'success' || needs.publish-policy.result == 'success') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
