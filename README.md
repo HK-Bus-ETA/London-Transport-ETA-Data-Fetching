@@ -8,4 +8,4 @@ To generate a local catalogue, run `python3 generate_london_catalogue.py site`. 
 
 The catalogue uses [TfL open data](https://tfl.gov.uk/info-for/open-data-users/). OpenStreetMap fallback waypoints use data from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 
-The daily workflow commits the public snapshot to the [`data` branch](https://github.com/HK-Bus-ETA/London-Transport-ETA-Data-Fetching/tree/data). GitHub Pages deploys the files checked out from that branch in the same workflow.
+The daily workflow commits the public snapshot to the [`data` branch](https://github.com/HK-Bus-ETA/London-Transport-ETA-Data-Fetching/tree/data). GitHub Pages serves the root of that branch (**Settings → Pages → Deploy from a branch → data → /(root)**). For automatic deployment after each scheduled update, set the `PAGES_DEPLOY_TOKEN` repository secret to a personal access token for a repository admin with a verified email address and write access to this repository's contents. With the default Actions token, the workflow can update the branch, but GitHub Pages skips those pushes.

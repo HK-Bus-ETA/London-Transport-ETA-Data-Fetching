@@ -16,8 +16,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  generate:
-    if: github.event_name != 'push'
+  publish:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
@@ -27,19 +26,23 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/setup-python@v6
+        if: github.event_name != 'push'
         with:
           python-version: '3.12'
       - name: Restore rail geometry cache
+        if: github.event_name != 'push'
         uses: actions/cache@v5
         with:
           path: site/rail-track-sources
           key: osm-rail-v1-${{ github.run_id }}
           restore-keys: osm-rail-v1-
       - name: Generate the catalogue
+        if: github.event_name != 'push'
         env:
           TFL_APP_KEY: ${{ secrets.TFL_APP_KEY }}
         run: python generate_london_catalogue.py site
       - name: Validate and stage public data
+        if: github.event_name != 'push'
         shell: python
         run: |
           import hashlib
@@ -69,57 +72,19 @@ jobs:
               source = site / name
               if source.is_dir():
                   shutil.copytree(source, public / name)
+      - name: Stage the privacy policy update
+        if: github.event_name == 'push'
+        run: install -D -m 644 PRIVACY_POLICY.html public/PRIVACY_POLICY.html
+      - name: Stage the Pages domain
+        run: |
+          touch public/.nojekyll
+          printf '%s\n' 'data.londontransporteta.co.uk' > public/CNAME
       - name: Publish files to the data branch
         uses: JamesIves/github-pages-deploy-action@v4
         with:
           branch: data
           folder: public
-          commit-message: Update London transport catalogue
-          clean: true
+          token: ${{ secrets.PAGES_DEPLOY_TOKEN || github.token }}
+          commit-message: ${{ github.event_name == 'push' && 'Update the London Transport ETA privacy policy' || 'Update London transport catalogue' }}
+          clean: ${{ github.event_name != 'push' }}
           force: false
-
-  publish-policy:
-    if: github.event_name == 'push'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - name: Stage the privacy policy
-        run: install -D -m 644 PRIVACY_POLICY.html public/PRIVACY_POLICY.html
-      - name: Publish the privacy policy to the data branch
-        uses: JamesIves/github-pages-deploy-action@v4
-        with:
-          branch: data
-          folder: public
-          commit-message: Update the London Transport ETA privacy policy
-          clean: false
-          force: false
-
-  deploy:
-    needs: [generate, publish-policy]
-    if: ${{ !cancelled() && (needs.generate.result == 'success' || needs.publish-policy.result == 'success') }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          ref: data
-          persist-credentials: false
-      - name: Package the published branch
-        run: |
-          mkdir public
-          git archive HEAD | tar -x -C public
-      - uses: actions/upload-pages-artifact@v4
-        with:
-          path: public
-      - id: deployment
-        uses: actions/deploy-pages@v4
