@@ -759,6 +759,13 @@ def read_osm_tracks():
 
 
 def publish_osm_rail_waypoints(catalogue, output):
+    override_file = Path(__file__).with_name("rail-waypoint-overrides.json")
+    overrides = {}
+    if override_file.is_file():
+        overrides = {
+            (link["line"], link["from"], link["to"]): link["path"]
+            for link in json.loads(override_file.read_bytes())["links"]
+        }
     source = output / "rail-track-sources" / "openstreetmap.json"
     cached = json.loads(source.read_bytes()) if source.is_file() else {}
     tracks = cached.get("lines", {})
@@ -779,13 +786,24 @@ def publish_osm_rail_waypoints(catalogue, output):
     covered = total = 0
     for route in catalogue["routes"].values():
         line = route["operator"]
-        if line == OPERATOR or line not in tracks:
+        if line == OPERATOR:
+            continue
+        links = list(zip(route["stops"], route["stops"][1:]))
+        if line not in tracks and not any((line, first, last) in overrides for first, last in links):
             continue
         if line not in graphs:
-            graphs[line] = TrackGraph(tracks[line], connect_gaps=False)
+            graphs[line] = TrackGraph(tracks.get(line, []), connect_gaps=False)
         graph = graphs[line]
         segments = []
-        for first, last in zip(route["stops"], route["stops"][1:]):
+        for first, last in links:
+            # Use the directed track for verified links that the shortest-path
+            # graph cannot model, such as the one-way Terminal 4 loop.
+            override = overrides.get((line, first, last))
+            if override is not None:
+                total += 1
+                covered += 1
+                segments.append(override)
+                continue
             a, b = sorted((first, last))
             key = line, a, b
             if key not in pairs:
