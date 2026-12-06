@@ -1187,11 +1187,17 @@ def refresh_splash_entries(catalogue):
                 raise ValueError(f"Missing English caption for {name}")
             if orientation not in ("any", "portrait", "landscape"):
                 raise ValueError(f"Invalid splash image orientation for {name}")
-            splash_entries.append({
+            splash_entry = {
                 "imageName": name,
                 "description": {"en": description},
                 "orientation": orientation,
-            })
+            }
+            credit = entry.get("credit")
+            if credit is not None:
+                if not isinstance(credit, str) or not credit.strip():
+                    raise ValueError(f"Invalid splash image credit for {name}")
+                splash_entry["credit"] = credit.strip()
+            splash_entries.append(splash_entry)
     except (OSError, KeyError, TypeError, ValueError) as error:
         print(f"Splash screens unavailable: {error}", file=sys.stderr)
         return
