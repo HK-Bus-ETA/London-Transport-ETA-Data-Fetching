@@ -39,7 +39,15 @@ jobs:
           path: site/rail-track-sources
           key: osm-rail-v1-${{ github.run_id }}
           restore-keys: osm-rail-v1-
+      - name: Restore rail replacement timetable cache
+        if: github.event_name != 'push'
+        uses: actions/cache@v5
+        with:
+          path: site/replacement-timetables
+          key: replacement-timetables-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: replacement-timetables-v1-
       - name: Generate the catalogue
+        id: catalogue
         if: github.event_name != 'push'
         env:
           TFL_APP_KEY: ${{ secrets.TFL_APP_KEY }}
@@ -91,3 +99,14 @@ jobs:
           commit-message: ${{ github.event_name == 'push' && 'Update the London Transport ETA privacy policy' || 'Update London transport catalogue' }}
           clean: ${{ github.event_name != 'push' }}
           force: false
+      - name: Flag unavailable fresh replacement timetables
+        if: steps.catalogue.outputs.replacement_status == 'cached' || steps.catalogue.outputs.replacement_status == 'unavailable'
+        env:
+          REPLACEMENT_STATUS: ${{ steps.catalogue.outputs.replacement_status }}
+        run: |
+          if [ "$REPLACEMENT_STATUS" = cached ]; then
+            echo "::error title=Rail replacement timetables unavailable::Published the catalogue using cached rail replacement timetables."
+          else
+            echo "::error title=Rail replacement timetables unavailable::Published the catalogue without rail replacement timetables."
+          fi
+          exit 1

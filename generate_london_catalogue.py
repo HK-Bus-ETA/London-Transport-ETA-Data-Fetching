@@ -24,7 +24,12 @@ import xml.etree.ElementTree as ET
 import zipfile
 from zoneinfo import ZoneInfo
 
-from london_replacement_buses import OPERATOR as REPLACEMENT_BUS, TIMETABLE_URL, replacement_buses
+from london_replacement_buses import (
+    OPERATOR as REPLACEMENT_BUS,
+    TIMETABLE_URLS,
+    replacement_bus_archive,
+    replacement_buses,
+)
 from london_station_info import TOPOLOGY_PATH, build_station_info, read_stations
 
 
@@ -967,12 +972,15 @@ def generate(args):
         publish_rail_waypoints(catalogue, args.output_dir, client, rail_sequences)
         update_rail_station_info(catalogue, client)
     if not args.routes:
-        refresh_replacement_buses(catalogue, client)
+        replacement_status = refresh_replacement_buses(catalogue, client, args.output_dir)
+        if actions_output := os.environ.get("GITHUB_OUTPUT"):
+            with open(actions_output, "a", encoding="utf-8") as stream:
+                print(f"replacement_status={replacement_status}", file=stream)
     output = publish(catalogue, args.output_dir)
     print(f"Wrote {len(catalogue['routes'])} patterns and {len(catalogue['stops'])} stop IDs to {output}")
 
 
-def refresh_replacement_buses(catalogue, client):
+def refresh_replacement_buses(catalogue, client, output_dir):
     try:
         live_lines = client.get("Line/Mode/replacement-bus")
     except RuntimeError as error:
@@ -987,10 +995,30 @@ def refresh_replacement_buses(catalogue, client):
     regular_routes = {key: route for key, route in catalogue["routes"].items() if route["operator"] != REPLACEMENT_BUS}
     regular_stop_ids = {stop for route in regular_routes.values() for stop in route["stops"]}
     regular_stops = {key: stop for key, stop in catalogue["stops"].items() if key in regular_stop_ids}
-    routes, stops = replacement_buses(download(TIMETABLE_URL), regular_stops, today, holidays, live_lines)
+    cache = output_dir / "replacement-timetables" / "replacement-buses.zip"
+    sources = (*TIMETABLE_URLS, cache) if cache.is_file() else TIMETABLE_URLS
+    warning = "::warning title=Rail replacement timetable download::" if os.environ.get("GITHUB_ACTIONS") else ""
+    for source in sources:
+        try:
+            archive = cache.read_bytes() if source == cache else replacement_bus_archive(download(source))
+            routes, stops = replacement_buses(archive, regular_stops, today, holidays, live_lines)
+        except (OSError, ValueError, KeyError, ET.ParseError, zipfile.BadZipFile) as error:
+            print(f"{warning}Rail replacement timetable unavailable from {source}: {error}", flush=True)
+            continue
+        if source == cache:
+            print("Using cached TfL rail replacement timetables", flush=True)
+        else:
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            write_atomic(cache, archive)
+            print(f"Downloaded rail replacement timetables from {source}", flush=True)
+        break
+    else:
+        print("No usable rail replacement timetables. Publishing regular bus and rail data.", flush=True)
+        return "unavailable"
     catalogue["routes"] = {**regular_routes, **routes}
     catalogue["stops"] = {**regular_stops, **stops}
     print(f"Matched {len(routes)} dated rail replacement bus patterns", flush=True)
+    return "cached" if source == cache else "fresh"
 
 
 def update_rail_station_info(catalogue, client):

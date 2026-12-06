@@ -11,7 +11,10 @@ import zipfile
 
 
 OPERATOR = "rail_replacement_bus"
-TIMETABLE_URL = "https://tfl.gov.uk/tfl/syndication/feeds/journey-planner-timetables.zip"
+TIMETABLE_URLS = (
+    "https://tfl.gov.uk/tfl/syndication/feeds/journey-planner-timetables.zip",
+    "https://tops.tfl.gov.uk/tfl/syndication/feeds/journey-planner-timetables.zip",
+)
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 PUBLIC_HOLIDAYS = {
     "New Year’s Day": "NewYearsDay", "Good Friday": "GoodFriday", "Easter Monday": "EasterMonday",
@@ -115,6 +118,14 @@ def calls_for_journey(pattern, sections, journey):
     return calls
 
 
+def replacement_bus_archive(payload):
+    with zipfile.ZipFile(io.BytesIO(payload)) as outer:
+        name = next((name for name in outer.namelist() if name.upper().startswith("REPLACEMENT BUSES")), None)
+        if name is None:
+            raise ValueError("TfL Journey Planner ZIP has no replacement bus archive")
+        return outer.read(name)
+
+
 def replacement_buses(payload, known_stops, today, holiday_events, live_lines=()):
     schedules = defaultdict(lambda: defaultdict(lambda: defaultdict(set)))
     stops = {}
@@ -127,74 +138,71 @@ def replacement_buses(payload, known_stops, today, holiday_events, live_lines=()
         if line.get("modeName") == "replacement-bus":
             for label in (line["id"], line.get("name", "")):
                 live_ids[re.sub(r"[^A-Z0-9]", "", label.upper())].add(line["id"])
-    with zipfile.ZipFile(io.BytesIO(payload)) as outer:
-        name = next((name for name in outer.namelist() if name.upper().startswith("REPLACEMENT BUSES")), None)
-        if name is None:
-            raise ValueError("TfL Journey Planner ZIP has no replacement bus archive")
-        with zipfile.ZipFile(io.BytesIO(outer.read(name))) as archive:
-            for name in sorted(archive.namelist()):
-                if not name.lower().endswith(".xml"):
-                    continue
-                root = ET.fromstring(archive.read(name))
-                for element in root.iter():
-                    element.tag = element.tag.rsplit("}", 1)[-1]
-                for point in root.findall("StopPoints/StopPoint"):
-                    stop_id = point.findtext("AtcoCode")
-                    if stop_id not in known_stops and stop_id not in stops:
-                        stop = stop_data(point)
-                        if stop is not None:
-                            stops[stop_id] = stop
-                sections = {
-                    section.get("id"): section.findall("JourneyPatternTimingLink")
-                    for section in root.findall("JourneyPatternSections/JourneyPatternSection")
+    with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+        xml_names = sorted(name for name in archive.namelist() if name.lower().endswith(".xml"))
+        if not xml_names:
+            raise ValueError("TfL replacement bus archive has no timetable XML")
+        for name in xml_names:
+            root = ET.fromstring(archive.read(name))
+            for element in root.iter():
+                element.tag = element.tag.rsplit("}", 1)[-1]
+            for point in root.findall("StopPoints/StopPoint"):
+                stop_id = point.findtext("AtcoCode")
+                if stop_id not in known_stops and stop_id not in stops:
+                    stop = stop_data(point)
+                    if stop is not None:
+                        stops[stop_id] = stop
+            sections = {
+                section.get("id"): section.findall("JourneyPatternTimingLink")
+                for section in root.findall("JourneyPatternSections/JourneyPatternSection")
+            }
+            journeys = defaultdict(list)
+            for journey in root.findall("VehicleJourneys/VehicleJourney"):
+                journeys[journey.findtext("ServiceRef")].append(journey)
+            for service in root.findall("Services/Service"):
+                service_code = service.findtext("ServiceCode")
+                family = service_code.rsplit("-", 1)[0]
+                lines = {
+                    line.get("id"): re.sub(r"[^A-Z0-9]", "", line.findtext("LineName").upper())
+                    for line in service.findall("Lines/Line")
                 }
-                journeys = defaultdict(list)
-                for journey in root.findall("VehicleJourneys/VehicleJourney"):
-                    journeys[journey.findtext("ServiceRef")].append(journey)
-                for service in root.findall("Services/Service"):
-                    service_code = service.findtext("ServiceCode")
-                    family = service_code.rsplit("-", 1)[0]
-                    lines = {
-                        line.get("id"): re.sub(r"[^A-Z0-9]", "", line.findtext("LineName").upper())
-                        for line in service.findall("Lines/Line")
-                    }
-                    first = max(today - timedelta(days=1), date.fromisoformat(service.findtext("OperatingPeriod/StartDate")))
-                    last = date.fromisoformat(service.findtext("OperatingPeriod/EndDate"))
-                    if first > last:
+                first = max(today - timedelta(days=1), date.fromisoformat(service.findtext("OperatingPeriod/StartDate")))
+                last = date.fromisoformat(service.findtext("OperatingPeriod/EndDate"))
+                if first > last:
+                    continue
+                patterns = {
+                    pattern.get("id"): pattern for pattern in service.findall("StandardService/JourneyPattern")
+                }
+                service_profile = service.find("OperatingProfile")
+                if service_profile is None:
+                    service_profile = ET.Element("OperatingProfile")
+                dates_by_profile = {}
+                for journey in journeys[service_code]:
+                    profile = journey.find("OperatingProfile")
+                    if profile is None:
+                        profile = service_profile
+                    profile_key = ET.tostring(profile)
+                    if profile_key not in dates_by_profile:
+                        dates_by_profile[profile_key] = list(calendar_days(profile, first, last, holidays))
+                    dates = dates_by_profile[profile_key]
+                    if not dates:
                         continue
-                    patterns = {
-                        pattern.get("id"): pattern for pattern in service.findall("StandardService/JourneyPattern")
-                    }
-                    service_profile = service.find("OperatingProfile")
-                    if service_profile is None:
-                        service_profile = ET.Element("OperatingProfile")
-                    dates_by_profile = {}
-                    for journey in journeys[service_code]:
-                        profile = journey.find("OperatingProfile")
-                        if profile is None:
-                            profile = service_profile
-                        profile_key = ET.tostring(profile)
-                        if profile_key not in dates_by_profile:
-                            dates_by_profile[profile_key] = list(calendar_days(profile, first, last, holidays))
-                        dates = dates_by_profile[profile_key]
-                        if not dates:
+                    pattern = patterns[journey.findtext("JourneyPatternRef")]
+                    calls = calls_for_journey(pattern, sections, journey)
+                    stop_ids = tuple(stop_id for stop_id, _ in calls)
+                    if len(stop_ids) < 2 or any(s not in known_stops and s not in stops for s in stop_ids):
+                        continue
+                    number = lines[journey.findtext("LineRef")]
+                    direction = pattern.findtext("Direction")
+                    if not number or not direction:
+                        continue
+                    schedule = schedules[number, family, direction][stop_ids]
+                    for day in dates:
+                        if day < today and not any(minute is not None and minute >= 1440 for _, minute in calls):
                             continue
-                        pattern = patterns[journey.findtext("JourneyPatternRef")]
-                        calls = calls_for_journey(pattern, sections, journey)
-                        stop_ids = tuple(stop_id for stop_id, _ in calls)
-                        if len(stop_ids) < 2 or any(s not in known_stops and s not in stops for s in stop_ids):
-                            continue
-                        number = lines[journey.findtext("LineRef")]
-                        direction = pattern.findtext("Direction")
-                        if not number or not direction:
-                            continue
-                        schedule = schedules[number, family, direction][stop_ids]
-                        for day in dates:
-                            if day < today and not any(minute is not None and minute >= 1440 for _, minute in calls):
-                                continue
-                            for index, (_, minute) in enumerate(calls):
-                                if minute is not None:
-                                    schedule[day, index].add(minute)
+                        for index, (_, minute) in enumerate(calls):
+                            if minute is not None:
+                                schedule[day, index].add(minute)
 
     families = defaultdict(set)
     for number, family, _ in schedules:
