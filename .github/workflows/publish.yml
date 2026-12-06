@@ -79,7 +79,7 @@ jobs:
           shutil.copyfile("PRIVACY_POLICY.html", public / "PRIVACY_POLICY.html")
           for name in ("manifest.json", f"data-{version}.json"):
               shutil.copyfile(site / name, public / name)
-          for name in ("bus-journey-times", "rail-waypoints", "rail-waypoints-osm"):
+          for name in ("bus-journey-times", "rail-waypoints", "rail-waypoints-osm", "replacement-bus-waypoints"):
               source = site / name
               if source.is_dir():
                   shutil.copytree(source, public / name)

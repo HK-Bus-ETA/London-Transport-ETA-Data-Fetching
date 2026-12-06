@@ -973,11 +973,137 @@ def generate(args):
         update_rail_station_info(catalogue, client)
     if not args.routes:
         replacement_status = refresh_replacement_buses(catalogue, client, args.output_dir)
+        publish_replacement_bus_waypoints(catalogue, args.output_dir, client)
         if actions_output := os.environ.get("GITHUB_OUTPUT"):
             with open(actions_output, "a", encoding="utf-8") as stream:
                 print(f"replacement_status={replacement_status}", file=stream)
     output = publish(catalogue, args.output_dir)
     print(f"Wrote {len(catalogue['routes'])} patterns and {len(catalogue['stops'])} stop IDs to {output}")
+
+
+def replacement_stop_name(name):
+    words = re.findall(r"[a-z0-9]+", name.lower())
+    abbreviations = {"stn": "station", "hosp": "hospital", "jct": "junction", "rd": "road", "st": "street"}
+    return tuple(abbreviations.get(word, word) for word in words)
+
+
+def replacement_bus_segments(path, stop_points, stops):
+    locations = [(stop["lng"], stop["lat"]) for stop in stops]
+    tolerance = 0.15
+    if track_distance(path[0], locations[0]) > tolerance or track_distance(path[-1], locations[-1]) > tolerance:
+        return None
+
+    anchors = [0]
+    previous = 0
+    for stop in locations[1:-1]:
+        closest = None
+        best = tolerance
+        for index in range(previous + 1, len(path) - 1):
+            distance = track_distance(path[index], stop)
+            if distance <= best:
+                closest = index
+                best = distance
+            elif closest is not None and distance > tolerance:
+                # Use the first visit to this stop. A loop may pass it again later.
+                break
+        anchors.append(closest)
+        if closest is not None:
+            previous = closest
+    anchors.append(len(path) - 1)
+
+    # A planner polyline can skip part of a journey it still lists in its stops.
+    # Keep its other sections only when the planner confirms each missing stop.
+    for index, anchor in enumerate(anchors[1:-1], 1):
+        if anchor is None and (
+            len(stop_points) not in (len(stops) - 2, len(stops) - 1)
+            or replacement_stop_name(stop_points[index - 1].get("name") or "") != replacement_stop_name(stops[index]["name"])
+        ):
+            return None
+    return [
+        path[first:last + 1] if first is not None and last is not None else None
+        for first, last in zip(anchors, anchors[1:])
+    ]
+
+
+def replacement_bus_waypoints(route, stops, today, client):
+    stop_ids = route["stops"]
+    route_stops = [stops[stop] for stop in stop_ids]
+    number = route["number"]
+    departures = [
+        datetime.fromisoformat(day) + timedelta(minutes=minute)
+        for day, timetable in route["replacementTimetable"].items()
+        for minute in timetable[0]
+    ]
+    departures = sorted(
+        {departure for departure in departures if departure.date() >= today},
+        key=lambda departure: (departure.date(), abs(departure.hour * 60 + departure.minute - 720), departure),
+    )
+    if not departures:
+        return None
+
+    another_day = next((item for item in departures if item.date() != departures[0].date()), None)
+    samples = [departures[0], another_day or (departures[1] if len(departures) > 1 else None)]
+    origin = urllib.parse.quote(stop_ids[0], safe="")
+    destination = urllib.parse.quote(stop_ids[-1], safe="")
+    best_segments = None
+    best_count = 0
+    for departure in filter(None, samples):
+        start = departure - timedelta(minutes=2)
+        try:
+            plan = client.get(
+                f"Journey/JourneyResults/{origin}/to/{destination}",
+                date=start.strftime("%Y%m%d"), time=start.strftime("%H%M"),
+                timeIs="departing", mode="replacement-bus",
+            )
+        except RuntimeError:
+            continue
+        for journey in (plan.get("journeys") or []):
+            for leg in (journey.get("legs") or []):
+                if (leg.get("mode") or {}).get("id") != "replacement-bus":
+                    continue
+                names = {
+                    re.sub(r"[^A-Z0-9]", "", (option.get("name") or "").upper())
+                    for option in (leg.get("routeOptions") or [])
+                }
+                if not names.intersection((number, f"REPLACEMENTBUS{number}", f"RAILREPLACEMENTBUS{number}")):
+                    continue
+                try:
+                    raw = json.loads(leg["path"]["lineString"])
+                    path = [(round(lng, 6), round(lat, 6)) for lat, lng in raw]
+                except (KeyError, TypeError, ValueError):
+                    continue
+                if len(path) < 2 or any(not (-180 <= lng <= 180 and -90 <= lat <= 90) for lng, lat in path):
+                    continue
+                segments = replacement_bus_segments(path, leg["path"].get("stopPoints") or [], route_stops)
+                if segments is None:
+                    continue
+                matched = sum(segment is not None for segment in segments)
+                if matched == len(segments):
+                    return segments
+                if matched > best_count:
+                    best_segments = segments
+                    best_count = matched
+    return best_segments
+
+
+def publish_replacement_bus_waypoints(catalogue, output_dir, client):
+    routes = {key: route for key, route in catalogue["routes"].items() if route["operator"] == REPLACEMENT_BUS}
+    if not routes:
+        return
+    today = datetime.now(ZoneInfo("Europe/London")).date()
+
+    def load(route):
+        return replacement_bus_waypoints(route, catalogue["stops"], today, client)
+
+    destination = output_dir / "replacement-bus-waypoints"
+    written = 0
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+        for key, segments in zip(routes, pool.map(load, routes.values())):
+            if segments:
+                destination.mkdir(parents=True, exist_ok=True)
+                write_atomic(destination / f"{key}.json", encode(segments))
+                written += 1
+    print(f"Matched TfL waypoints for {written}/{len(routes)} rail replacement bus patterns", flush=True)
 
 
 def refresh_replacement_buses(catalogue, client, output_dir):
