@@ -36,6 +36,7 @@ from london_station_info import TOPOLOGY_PATH, build_station_info, read_stations
 API = "https://api.tfl.gov.uk"
 IBUS = "https://ibus.data.tfl.gov.uk"
 BANK_HOLIDAYS = "https://www.gov.uk/bank-holidays.json"
+SPLASH_MANIFEST = "https://splash.londontransporteta.co.uk/splash.json"
 OPERATOR = "buses"
 RAIL_MODES = ("tube", "dlr", "overground", "elizabeth-line", "tram")
 USER_AGENT = "LondonTransportETA/1.0"
@@ -1170,8 +1171,36 @@ def refresh_bank_holidays(catalogue):
     catalogue["holidays"] = holidays
 
 
+def refresh_splash_entries(catalogue):
+    try:
+        entries = json.loads(download(SPLASH_MANIFEST))["splashEntries"]
+        if not isinstance(entries, list):
+            raise ValueError("splashEntries must be a list")
+        splash_entries = []
+        for entry in entries:
+            name = entry["imageName"]
+            description = entry["description"]["en"]
+            orientation = entry.get("orientation", "any")
+            if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_. -]*\.(?:jpe?g|png|webp)", name, re.IGNORECASE):
+                raise ValueError(f"Invalid splash image filename: {name!r}")
+            if not isinstance(description, str) or not description.strip():
+                raise ValueError(f"Missing English caption for {name}")
+            if orientation not in ("any", "portrait", "landscape"):
+                raise ValueError(f"Invalid splash image orientation for {name}")
+            splash_entries.append({
+                "imageName": name,
+                "description": {"en": description},
+                "orientation": orientation,
+            })
+    except (OSError, KeyError, TypeError, ValueError) as error:
+        print(f"Splash screens unavailable: {error}", file=sys.stderr)
+        return
+    catalogue["splashEntries"] = splash_entries
+
+
 def publish(catalogue, output_dir):
     refresh_bank_holidays(catalogue)
+    refresh_splash_entries(catalogue)
     for stop in catalogue["stops"].values():
         letter = stop.get("letter", "").strip()
         if letter:
