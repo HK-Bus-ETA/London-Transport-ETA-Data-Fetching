@@ -29,6 +29,9 @@ jobs:
         if: github.event_name != 'push'
         with:
           python-version: '3.12'
+      - name: Install generator dependencies
+        if: github.event_name != 'push'
+        run: python -m pip install -r requirements.txt
       - name: Restore rail geometry cache
         if: github.event_name != 'push'
         uses: actions/cache@v5
@@ -58,7 +61,7 @@ jobs:
               raise SystemExit("Catalogue hash does not match the manifest")
           data = json.loads(catalogue)
           routes = data["routes"].values()
-          if not any(r["operator"] == "buses" for r in routes) or not any(r["operator"] != "buses" for r in routes):
+          if not any(r["operator"] == "buses" for r in routes) or not any(r["operator"] not in ("buses", "rail_replacement_bus") for r in routes):
               raise SystemExit("Expected both bus and rail routes")
           if any(not r["stops"] or any(s not in data["stops"] for s in r["stops"]) for r in routes):
               raise SystemExit("A route refers to missing stops")

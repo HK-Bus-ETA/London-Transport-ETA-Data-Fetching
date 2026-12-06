@@ -24,6 +24,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 from zoneinfo import ZoneInfo
 
+from london_replacement_buses import OPERATOR as REPLACEMENT_BUS, TIMETABLE_URL, replacement_buses
 from london_station_info import TOPOLOGY_PATH, build_station_info, read_stations
 
 
@@ -519,7 +520,7 @@ def refresh_rail(catalogue, client):
                 raise RuntimeError(f"No complete TfL rail paths for {line}")
     if not rail_routes:
         raise RuntimeError("TfL returned no rail routes")
-    buses = {key: route for key, route in catalogue["routes"].items() if route["operator"] == OPERATOR}
+    buses = {key: route for key, route in catalogue["routes"].items() if route["operator"] in (OPERATOR, REPLACEMENT_BUS)}
     bus_stops = {stop for route in buses.values() for stop in route["stops"]}
     catalogue["routes"] = {**buses, **rail_routes}
     catalogue["stops"] = {**{key: value for key, value in catalogue["stops"].items() if key in bus_stops}, **rail_stops}
@@ -786,7 +787,7 @@ def publish_osm_rail_waypoints(catalogue, output):
     covered = total = 0
     for route in catalogue["routes"].values():
         line = route["operator"]
-        if line == OPERATOR:
+        if line in (OPERATOR, REPLACEMENT_BUS):
             continue
         links = list(zip(route["stops"], route["stops"][1:]))
         if line not in tracks and not any((line, first, last) in overrides for first, last in links):
@@ -858,7 +859,7 @@ def publish_rail_waypoints(catalogue, output, client, rail_sequences=None):
     graphs["elizabeth"] = TrackGraph(layers[12].get("Crossrail", []) + national)
     graphs["overground"] = TrackGraph(regional)
 
-    rail_lines = sorted({route["operator"] for route in catalogue["routes"].values()} - {OPERATOR})
+    rail_lines = sorted({route["operator"] for route in catalogue["routes"].values()} - {OPERATOR, REPLACEMENT_BUS})
     if rail_sequences is None:
         with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
             rail_sequences = dict(zip(rail_lines, pool.map(client.route, rail_lines)))
@@ -870,7 +871,7 @@ def publish_rail_waypoints(catalogue, output, client, rail_sequences=None):
     routes_written = curved_pairs = total_pairs = missing_pairs = fallback_pairs = 0
     for route in catalogue["routes"].values():
         operator = route["operator"]
-        if operator == OPERATOR:
+        if operator in (OPERATOR, REPLACEMENT_BUS):
             continue
         line = operator if operator in graphs else "overground"
         graph = graphs[line]
@@ -962,11 +963,34 @@ def generate(args):
     if bus_routes:
         apply_ibus_metadata({"routes": bus_routes, "stops": stops}, args.output_dir)
     rail_sequences = refresh_rail(catalogue, client) if not args.routes else None
-    if any(route["operator"] != OPERATOR for route in catalogue["routes"].values()):
+    if any(route["operator"] not in (OPERATOR, REPLACEMENT_BUS) for route in catalogue["routes"].values()):
         publish_rail_waypoints(catalogue, args.output_dir, client, rail_sequences)
         update_rail_station_info(catalogue, client)
+    if not args.routes:
+        refresh_replacement_buses(catalogue, client)
     output = publish(catalogue, args.output_dir)
     print(f"Wrote {len(catalogue['routes'])} patterns and {len(catalogue['stops'])} stop IDs to {output}")
+
+
+def refresh_replacement_buses(catalogue, client):
+    try:
+        live_lines = client.get("Line/Mode/replacement-bus")
+    except RuntimeError as error:
+        print(f"TfL replacement bus live route list unavailable: {error}", file=sys.stderr)
+        live_lines = []
+    try:
+        holidays = json.loads(download(BANK_HOLIDAYS))["england-and-wales"]["events"]
+    except (OSError, ValueError, KeyError) as error:
+        print(f"GOV.UK bank holidays unavailable for replacement buses: {error}", file=sys.stderr)
+        holidays = []
+    today = datetime.now(ZoneInfo("Europe/London")).date()
+    regular_routes = {key: route for key, route in catalogue["routes"].items() if route["operator"] != REPLACEMENT_BUS}
+    regular_stop_ids = {stop for route in regular_routes.values() for stop in route["stops"]}
+    regular_stops = {key: stop for key, stop in catalogue["stops"].items() if key in regular_stop_ids}
+    routes, stops = replacement_buses(download(TIMETABLE_URL), regular_stops, today, holidays, live_lines)
+    catalogue["routes"] = {**regular_routes, **routes}
+    catalogue["stops"] = {**regular_stops, **stops}
+    print(f"Matched {len(routes)} dated rail replacement bus patterns", flush=True)
 
 
 def update_rail_station_info(catalogue, client):

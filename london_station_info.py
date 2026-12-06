@@ -113,7 +113,7 @@ def build_station_info(catalogue, stop_points, topology):
 
     lines_by_stop = defaultdict(set)
     for route in catalogue["routes"].values():
-        if route["operator"] != "buses":
+        if route["operator"] not in ("buses", "rail_replacement_bus"):
             for stop in route["stops"]:
                 lines_by_stop[stop].add(route["operator"])
 
