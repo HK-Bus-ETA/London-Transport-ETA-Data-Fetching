@@ -51,7 +51,7 @@ jobs:
         if: github.event_name != 'push'
         env:
           TFL_APP_KEY: ${{ secrets.TFL_APP_KEY }}
-        run: python generate_london_catalogue.py site
+        run: python -u generate_london_catalogue.py site
       - name: Validate and stage public data
         if: github.event_name != 'push'
         shell: python
@@ -79,6 +79,9 @@ jobs:
           shutil.copyfile("PRIVACY_POLICY.html", public / "PRIVACY_POLICY.html")
           for name in ("manifest.json", f"data-{version}.json"):
               shutil.copyfile(site / name, public / name)
+          station_data = site / "rail-station-data.json"
+          if station_data.is_file():
+              shutil.copyfile(station_data, public / station_data.name)
           for name in ("bus-journey-times", "rail-waypoints", "rail-waypoints-osm", "replacement-bus-waypoints"):
               source = site / name
               if source.is_dir():
