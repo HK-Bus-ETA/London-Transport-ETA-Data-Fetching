@@ -9,7 +9,7 @@ import re
 import xml.etree.ElementTree as ET
 import zipfile
 
-from london_replacement_buses import PUBLIC_HOLIDAYS, WEEKDAYS, calendar_days, calls_for_journey, seconds
+from london_replacement_buses import PUBLIC_HOLIDAYS, WEEKDAYS, calendar_days, journey_stop_calls, seconds
 
 
 NATIONAL_RAIL_GTFS = (
@@ -41,17 +41,30 @@ def rail_archive(payload):
         return archive.read(name)
 
 
-def add_departures(first_last, line, direction, calls, days):
-    if not days or len(calls) < 2:
-        return
-    destination = calls[-1][0]
-    for stop, minute in calls[:-1]:
-        if minute is None or stop == destination:
-            continue
-        by_day = first_last[stop, line, direction, destination]
-        for day in days:
-            earliest, latest = by_day.get(day, (minute, minute))
-            by_day[day] = min(earliest, minute), max(latest, minute)
+def add_departures(first_last, journeys):
+    # Keep one row per observed terminus and direction at each boarding station.
+    destinations = defaultdict(set)
+    for line, direction, calls, _ in journeys:
+        destination, _, can_alight = calls[-1]
+        if can_alight:
+            for stop, minute, _ in calls[:-1]:
+                if minute is not None and stop != destination:
+                    destinations[line, direction, stop].add(destination)
+
+    for line, direction, calls, days in journeys:
+        downstream = set()
+        for stop, minute, can_alight in reversed(calls):
+            # Include through trains only if they actually let passengers off later in the journey.
+            if minute is not None and (termini := destinations.get((line, direction, stop))):
+                for destination in downstream & termini:
+                    if stop == destination:
+                        continue
+                    by_day = first_last[stop, line, direction, destination]
+                    for day in days:
+                        earliest, latest = by_day.get(day, (minute, minute))
+                        by_day[day] = min(earliest, minute), max(latest, minute)
+            if can_alight:
+                downstream.add(stop)
 
 
 def parse_tfl_rail(payload, stations_by_line, days, holiday_events, first_last):
@@ -69,6 +82,7 @@ def parse_tfl_rail(payload, stations_by_line, days, holiday_events, first_last):
         known = stations_by_line[line]
         return next((value[:length] for length in range(len(value), 9, -1) if value[:length] in known), None)
 
+    scheduled_journeys = []
     with zipfile.ZipFile(io.BytesIO(payload)) as archive:
         for filename in archive.namelist():
             if not re.match(r"tfl_(?:1|25|63)-", filename):
@@ -111,10 +125,11 @@ def parse_tfl_rail(payload, stations_by_line, days, holiday_events, first_last):
                     if not dates:
                         continue
                     day_shift = int(journey.findtext("DepartureDayShift", "0")) * 1440
-                    calls = [(station_id(line, raw), None if minute is None else minute + day_shift)
-                             for raw, minute in calls_for_journey(pattern, sections, journey)]
+                    calls = [(station_id(line, raw), None if minute is None else minute + day_shift, can_alight)
+                             for raw, minute, can_alight in journey_stop_calls(pattern, sections, journey)]
                     if calls and calls[-1][0] is not None:
-                        add_departures(first_last, line, direction, [call for call in calls if call[0]], dates)
+                        scheduled_journeys.append((line, direction, [call for call in calls if call[0]], dates))
+    add_departures(first_last, scheduled_journeys)
 
 
 def parse_national_rail(payload, routes, days, first_last):
@@ -180,19 +195,23 @@ def parse_national_rail(payload, routes, days, first_last):
             station = EQUIVALENT_STATIONS.get(station, station)
             time = row["departure_time"]
             minute = seconds(time) // 60 if time and row["pickup_type"] in ("", "0") else None
-            calls_by_trip[row["trip_id"]].append((int(row["stop_sequence"]), station, minute))
+            can_alight = row["drop_off_type"] in ("", "0")
+            calls_by_trip[row["trip_id"]].append((int(row["stop_sequence"]), station, minute, can_alight))
 
+        scheduled_journeys = []
         for trip, raw_calls in calls_by_trip.items():
             line, dates = trips[trip]
-            calls = [(stop, minute) for _, stop, minute in sorted(raw_calls)]
+            calls = [(stop, minute, can_alight) for _, stop, minute, can_alight in sorted(raw_calls)]
             if not calls or calls[-1][0] not in stations_by_line[line]:
                 continue
-            known_calls = [(stop, minute) for stop, minute in calls if stop in stations_by_line[line]]
-            match = match_pattern(line, tuple(stop for stop, _ in known_calls))
+            known_calls = [call for call in calls if call[0] in stations_by_line[line]]
+            match = match_pattern(line, tuple(stop for stop, _, _ in known_calls))
             if match is not None:
                 direction, stop_ids = match
-                add_departures(first_last, line, direction,
-                               [(stop, minute) for stop, (_, minute) in zip(stop_ids, known_calls)], dates)
+                remapped_calls = [(stop, minute, can_alight)
+                                  for stop, (_, minute, can_alight) in zip(stop_ids, known_calls)]
+                scheduled_journeys.append((line, direction, remapped_calls, dates))
+        add_departures(first_last, scheduled_journeys)
 
 
 def first_last_catalogue(first_last):

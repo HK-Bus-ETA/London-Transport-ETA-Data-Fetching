@@ -94,6 +94,10 @@ def stop_data(point):
 
 
 def calls_for_journey(pattern, sections, journey):
+    return [(stop, minute) for stop, minute, _ in journey_stop_calls(pattern, sections, journey)]
+
+
+def journey_stop_calls(pattern, sections, journey):
     links = [link for ref in pattern.findtext("JourneyPatternSectionRefs").split() for link in sections[ref]]
     overrides = {link.findtext("JourneyPatternTimingLinkRef"): link for link in journey.findall("VehicleJourneyTimingLink")}
     elapsed = seconds(journey.findtext("DepartureTime"))
@@ -105,7 +109,8 @@ def calls_for_journey(pattern, sections, journey):
         if override is not None:
             activity = override.findtext("From/Activity", activity)
         if activity != "pass":
-            calls.append((origin.findtext("StopPointRef"), elapsed // 60 if activity in ("pickUp", "pickUpAndSetDown") else None))
+            minute = elapsed // 60 if activity in ("pickUp", "pickUpAndSetDown") else None
+            calls.append((origin.findtext("StopPointRef"), minute, activity in ("setDown", "pickUpAndSetDown")))
         run = link.findtext("RunTime", "PT0M")
         wait = link.findtext("To/WaitTime", "PT0M")
         if override is not None:
@@ -113,8 +118,12 @@ def calls_for_journey(pattern, sections, journey):
             wait = override.findtext("To/WaitTime", wait)
         elapsed += seconds(run) + seconds(wait)
     if links:
-        last = links[-1].find("To")
-        calls.append((last.findtext("StopPointRef"), None))
+        link = links[-1]
+        last = link.find("To")
+        activity = last.findtext("Activity", "setDown")
+        if (override := overrides.get(link.get("id"))) is not None:
+            activity = override.findtext("To/Activity", activity)
+        calls.append((last.findtext("StopPointRef"), None, activity in ("setDown", "pickUpAndSetDown")))
     return calls
 
 
