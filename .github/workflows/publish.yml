@@ -46,12 +46,25 @@ jobs:
           path: site/replacement-timetables
           key: replacement-timetables-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: replacement-timetables-v1-
+      - name: Read the previous National Rail station snapshot
+        if: github.event_name != 'push'
+        uses: actions/checkout@v6
+        with:
+          ref: data
+          path: previous-national-rail-data
+          sparse-checkout: national-rail-stations.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - name: Generate the catalogue
         id: catalogue
         if: github.event_name != 'push'
         env:
           TFL_APP_KEY: ${{ secrets.TFL_APP_KEY }}
-        run: python -u generate_london_catalogue.py site
+        run: |
+          if [ -f previous-national-rail-data/national-rail-stations.json ]; then
+            install -D -m 644 previous-national-rail-data/national-rail-stations.json site/national-rail-stations.json
+          fi
+          python -u generate_london_catalogue.py site
       - name: Validate and stage public data
         if: github.event_name != 'push'
         shell: python
@@ -79,9 +92,10 @@ jobs:
           shutil.copyfile("PRIVACY_POLICY.html", public / "PRIVACY_POLICY.html")
           for name in ("manifest.json", f"data-{version}.json"):
               shutil.copyfile(site / name, public / name)
-          station_data = site / "rail-station-data.json"
-          if station_data.is_file():
-              shutil.copyfile(station_data, public / station_data.name)
+          for name in ("rail-station-data.json", "national-rail-stations.json"):
+              station_data = site / name
+              if station_data.is_file():
+                  shutil.copyfile(station_data, public / name)
           for name in ("bus-journey-times", "rail-waypoints", "rail-waypoints-osm", "replacement-bus-waypoints"):
               source = site / name
               if source.is_dir():
@@ -112,4 +126,9 @@ jobs:
           else
             echo "::error title=Rail replacement timetables unavailable::Published the catalogue without rail replacement timetables."
           fi
+          exit 1
+      - name: Flag unavailable National Rail station data
+        if: ${{ !cancelled() && (steps.catalogue.outputs.national_rail_stations_status == 'cached' || steps.catalogue.outputs.national_rail_stations_status == 'unavailable') }}
+        run: |
+          echo "::error title=National Rail station data unavailable::The generator could not refresh the National Rail directions or station information. Prior information was retained where available."
           exit 1

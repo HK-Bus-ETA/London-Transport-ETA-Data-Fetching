@@ -25,6 +25,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 from zoneinfo import ZoneInfo
 
+from generate_national_rail_map_stations import generate as generate_national_rail_map, refresh_station_metadata
 from london_osi import OSI_URL, out_of_station_interchanges
 from london_rail_first_last import (
     NATIONAL_RAIL_GTFS,
@@ -49,9 +50,12 @@ IBUS = "https://ibus.data.tfl.gov.uk"
 BANK_HOLIDAYS = "https://www.gov.uk/bank-holidays.json"
 SPLASH_MANIFEST = "https://splash.londontransporteta.co.uk/splash.json"
 OPERATOR = "buses"
+BUS_FLAT_FARE = "£1.85"
 RAIL_MODES = ("tube", "dlr", "overground", "elizabeth-line", "tram")
 USER_AGENT = "LondonTransportETA/1.0"
 RAIL_STATION_DATA = "rail-station-data.json"
+NATIONAL_RAIL_STATIONS = "national-rail-stations.json"
+NATIONAL_RAIL_MAP_STOP_IDS = Path(__file__).with_name("national-rail-map-stop-ids.json")
 # TfL lists these destinations on its bus blinds and live bus pages.
 # Key by terminal ID so the override cannot rename a short turn.
 HEADSIGNS = {
@@ -995,7 +999,7 @@ def generate(args):
         if actions_output := os.environ.get("GITHUB_OUTPUT"):
             with open(actions_output, "a", encoding="utf-8") as stream:
                 print(f"replacement_status={replacement_status}", file=stream)
-    station_data = fetch_rail_station_data(catalogue)
+    station_data = fetch_rail_station_data(catalogue, args.output_dir if not args.routes else None)
     output = publish(catalogue, args.output_dir, station_data)
     print(f"Wrote {len(catalogue['routes'])} patterns and {len(catalogue['stops'])} stop IDs to {output}")
 
@@ -1177,7 +1181,39 @@ def update_rail_station_info(catalogue, client):
         print(f"TfL station metadata unavailable: {error}", file=sys.stderr)
 
 
-def fetch_rail_station_data(catalogue):
+def refresh_national_rail_stations(catalogue, output_dir, archive, service_date):
+    output = output_dir / NATIONAL_RAIL_STATIONS
+    previous = json.loads(output.read_bytes()) if output.is_file() else {"boards": {}, "stops": {}}
+    current = previous
+    routing_fresh = False
+    warning = "::warning title=National Rail station data::" if os.environ.get("GITHUB_ACTIONS") else ""
+    if archive is not None:
+        try:
+            stop_ids = json.loads(NATIONAL_RAIL_MAP_STOP_IDS.read_bytes())
+            generated = generate_national_rail_map(archive, catalogue, stop_ids, service_date)
+            if not generated["boards"] or not generated["stops"]:
+                raise ValueError("No National Rail boards matched the map")
+            current = generated
+            routing_fresh = True
+        except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile) as error:
+            print(f"{warning}National Rail direction data unavailable: {error}", flush=True)
+    if current["boards"]:
+        incomplete = refresh_station_metadata(current, previous["boards"])
+        if incomplete:
+            print(f"{warning}National Rail station details could not be refreshed for {', '.join(incomplete)}", flush=True)
+        output_dir.mkdir(parents=True, exist_ok=True)
+        write_atomic(output, encode(current))
+        print(f"Wrote {len(current['boards'])} National Rail boards to {output}", flush=True)
+        status = "fresh" if routing_fresh and len(incomplete) < len(current["boards"]) else "cached"
+    else:
+        print(f"{warning}No National Rail station snapshot is available", flush=True)
+        status = "unavailable"
+    if actions_output := os.environ.get("GITHUB_OUTPUT"):
+        with open(actions_output, "a", encoding="utf-8") as stream:
+            print(f"national_rail_stations_status={status}", file=stream)
+
+
+def fetch_rail_station_data(catalogue, output_dir=None):
     routes = catalogue["routes"]
     stations_by_line = defaultdict(set)
     for route in routes.values():
@@ -1211,10 +1247,16 @@ def fetch_rail_station_data(catalogue):
             first_last.update(departures)
             sources.append("https://tfl.gov.uk/info-for/open-data-users/our-open-data")
             break
-    if stations_by_line.keys() & national_lines:
+    national_rail_archive = None
+    if stations_by_line.keys() & national_lines or output_dir is not None:
+        try:
+            national_rail_archive = download(NATIONAL_RAIL_GTFS)
+        except source_errors as error:
+            print(f"{warning}National Rail timetable unavailable: {error}", flush=True)
+    if national_rail_archive is not None and stations_by_line.keys() & national_lines:
         try:
             departures = defaultdict(dict)
-            parse_national_rail(download(NATIONAL_RAIL_GTFS), routes, days, departures)
+            parse_national_rail(national_rail_archive, routes, days, departures)
             if not departures:
                 raise ValueError("No matching departure times")
         except source_errors as error:
@@ -1240,6 +1282,8 @@ def fetch_rail_station_data(catalogue):
     else:
         station_data["outOfStationInterchanges"] = interchanges
         print(f"Read {len(interchanges['interchanges'])} TfL out-of-station interchange records", flush=True)
+    if output_dir is not None:
+        refresh_national_rail_stations(catalogue, output_dir, national_rail_archive, days[0])
     return station_data
 
 
@@ -1291,6 +1335,7 @@ def refresh_splash_entries(catalogue):
 def publish(catalogue, output_dir, station_data=None):
     refresh_bank_holidays(catalogue)
     refresh_splash_entries(catalogue)
+    catalogue["busFlatFare"] = BUS_FLAT_FARE
     for stop in catalogue["stops"].values():
         letter = stop.get("letter", "").strip()
         if letter:
@@ -1316,7 +1361,7 @@ def main():
     refresh.add_argument("--refresh-timetables", action="store_true", help="Refresh bus first-stop schedules and journey times in the existing catalogue")
     refresh.add_argument("--refresh-rail", action="store_true", help="Add or refresh rail lines in the existing catalogue")
     refresh.add_argument("--refresh-bus-branches", action="store_true", help="Rebuild multi-branch bus routes and refresh their schedules")
-    refresh.add_argument("--refresh-rail-station-data", action="store_true", help="Refresh first and last trains and station interchanges in the existing catalogue")
+    refresh.add_argument("--refresh-rail-station-data", action="store_true", help="Refresh first and last trains, station interchanges, and National Rail boards in the existing catalogue")
     args = parser.parse_args()
     if args.requests_per_minute is not None and args.requests_per_minute < 1:
         parser.error("--requests-per-minute must be positive")
@@ -1325,7 +1370,7 @@ def main():
             version = json.loads((args.output_dir / "manifest.json").read_bytes())["version"]
             catalogue = json.loads((args.output_dir / f"data-{version}.json").read_bytes())
             if args.refresh_rail_station_data:
-                station_data = fetch_rail_station_data(catalogue)
+                station_data = fetch_rail_station_data(catalogue, args.output_dir)
                 if not station_data:
                     raise RuntimeError("No rail station timetable or interchange data was available")
                 output = args.output_dir / RAIL_STATION_DATA
@@ -1339,7 +1384,7 @@ def main():
                 rail_sequences = refresh_rail(catalogue, client)
                 publish_rail_waypoints(catalogue, args.output_dir, client, rail_sequences)
                 update_rail_station_info(catalogue, client)
-                station_data = fetch_rail_station_data(catalogue)
+                station_data = fetch_rail_station_data(catalogue, args.output_dir)
             else:
                 if args.refresh_bus_branches:
                     app_key = os.environ.get("TFL_APP_KEY")
