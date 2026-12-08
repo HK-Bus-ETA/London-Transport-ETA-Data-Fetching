@@ -55,6 +55,12 @@ def present(value):
     return value.casefold() in {"yes", "true"} or (value.isdecimal() and int(value) > 0)
 
 
+def fare_zones(value):
+    value = re.sub(r"\bN\s*/\s*A\b", "NA", value, flags=re.I)
+    return [zone for part in re.split(r"[|+/]", value)
+            if (zone := part.strip()) and zone.casefold() != "na"]
+
+
 def reachable(graph, start):
     visited = {start}
     pending = [start]
@@ -190,12 +196,12 @@ def build_station_info(catalogue, stop_points, topology):
                 if present(toilet["HasBabyChanging"]):
                     facilities.add("Baby Changing")
 
-        zone = properties.get(("Geo", "zone")) or next(
-            (stations[key]["FareZones"] for key in sorted(station_ids) if stations[key]["FareZones"]), ""
+        zones = fare_zones(properties.get(("Geo", "zone"), "")) or next(
+            (candidate for key in sorted(station_ids) if (candidate := fare_zones(stations[key]["FareZones"]))), []
         )
         info = {}
-        if zone:
-            info["fareZones"] = re.split(r"\s*[|+/]\s*", zone)
+        if zones:
+            info["fareZones"] = zones
         if facilities:
             info["facilities"] = sorted(facilities)
         if access_by_line:
