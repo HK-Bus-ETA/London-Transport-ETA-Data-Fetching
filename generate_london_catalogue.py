@@ -51,6 +51,25 @@ BANK_HOLIDAYS = "https://www.gov.uk/bank-holidays.json"
 SPLASH_MANIFEST = "https://splash.londontransporteta.co.uk/splash.json"
 OPERATOR = "buses"
 BUS_FLAT_FARE = "£1.85"
+# Physical platform faces on the same track, keyed by TfL stop ID.
+RAIL_SAME_TRACK_PLATFORMS = {
+    "940GZZLUASG": [["2", "3"]],  # Arnos Grove Piccadilly
+    "940GZZLUBKG": [["1A", "2"]],  # Barking District
+    "940GZZDLCAN": [["1", "2"], ["3", "4"], ["5", "6"]],  # Canary Wharf DLR
+    "940GZZLUCKS": [["2", "3"]],  # Cockfosters Piccadilly
+    "940GZZLUGGN": [["1", "2"], ["3", "4"]],  # Golders Green Northern
+    "940GZZLULGN": [["2", "3"]],  # Loughton Central
+    "940GZZLUMDN": [["1", "2"], ["3", "4"]],  # Morden Northern
+    "910GNORWDJ": [["1", "2"]],  # Norwood Junction Windrush
+    "940GZZLUSTD": [["3", "3A"]],  # Stratford Central
+    "940GZZDLTWG": [["1", "2"]],  # Tower Gateway DLR
+    "940GZZLUUXB": [["2", "3"]],  # Uxbridge Metropolitan and Piccadilly
+    "940GZZLUWCY": [["2", "3"]],  # White City Central
+}
+STOP_DIRECTIONS = {
+    "N": "Northbound", "NE": "North-eastbound", "E": "Eastbound", "SE": "South-eastbound",
+    "S": "Southbound", "SW": "South-westbound", "W": "Westbound", "NW": "North-westbound",
+}
 RAIL_MODES = ("tube", "dlr", "overground", "elizabeth-line", "tram")
 USER_AGENT = "LondonTransportETA/1.0"
 RAIL_STATION_DATA = "rail-station-data.json"
@@ -1336,9 +1355,20 @@ def publish(catalogue, output_dir, station_data=None):
     refresh_bank_holidays(catalogue)
     refresh_splash_entries(catalogue)
     catalogue["busFlatFare"] = BUS_FLAT_FARE
+    catalogue["railSameTrackPlatforms"] = {
+        stop_id: tracks for stop_id, tracks in RAIL_SAME_TRACK_PLATFORMS.items()
+        if stop_id in catalogue["stops"]
+    }
     for stop in catalogue["stops"].values():
         letter = stop.get("letter", "").strip()
-        if letter:
+        if letter.startswith(("->", "→")):
+            stop.pop("letter")
+            direction = STOP_DIRECTIONS.get(letter.removeprefix("->").removeprefix("→").strip().upper())
+            if direction:
+                stop["remark"] = f"({direction})"
+            else:
+                stop.pop("remark", None)
+        elif letter:
             stop["remark"] = f"(Stop {letter})"
     content = encode(catalogue)
     version = hashlib.sha256(content).hexdigest()
