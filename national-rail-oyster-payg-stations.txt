@@ -1,0 +1,5 @@
+# National Rail stations with Oyster and contactless PAYG beyond London fare zones.
+# https://content.tfl.gov.uk/national-rail-adult-fares.pdf
+# Gatwick Express is priced separately and also accepts both for London Victoria to Gatwick.
+# https://www.gatwickexpress.com/tickets/pay-as-you-go/oyster
+BAY BXB CFH CUF ELD EPS GTW GRY HFE HFN HOR MHM OCK PBR PFL RDT RDH RYH SAF SMT SNF WAR WFJ

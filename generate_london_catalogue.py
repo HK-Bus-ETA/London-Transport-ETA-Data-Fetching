@@ -25,6 +25,9 @@ import xml.etree.ElementTree as ET
 import zipfile
 from zoneinfo import ZoneInfo
 
+from generate_national_rail_geo_map import (
+    annotate_pay_as_you_go, generate_geo_map, load_geo_tracks, match_geo_tracks, refresh_geo_station_metadata,
+)
 from generate_national_rail_map_stations import generate as generate_national_rail_map, refresh_station_metadata
 from london_osi import OSI_URL, out_of_station_interchanges
 from london_rail_first_last import (
@@ -627,7 +630,13 @@ class TrackGraph:
             for a, b in zip(points, points[1:]):
                 if a != b:
                     self.edges.add(tuple(sorted((a, b))))
+        self.snap_edges = defaultdict(list)
         for a, b in sorted(self.edges):
+            west, east = sorted((a[0], b[0]))
+            south, north = sorted((a[1], b[1]))
+            for x in range(math.floor(west * 100), math.floor(east * 100) + 1):
+                for y in range(math.floor(south * 100), math.floor(north * 100) + 1):
+                    self.snap_edges[x, y].append((a, b))
             distance = track_distance(a, b)
             self.neighbours[a][b] = distance
             self.neighbours[b][a] = distance
@@ -651,7 +660,11 @@ class TrackGraph:
     def snaps(self, stop, limit=1, tolerance=0.22):
         lng, lat = stop
         matches = []
-        for a, b in self.edges:
+        nearby = {edge
+                  for x in range(math.floor((lng - 0.006) * 100), math.floor((lng + 0.006) * 100) + 1)
+                  for y in range(math.floor((lat - 0.004) * 100), math.floor((lat + 0.004) * 100) + 1)
+                  for edge in self.snap_edges.get((x, y), ())}
+        for a, b in nearby:
             if not min(a[0], b[0]) - 0.006 <= lng <= max(a[0], b[0]) + 0.006:
                 continue
             if not min(a[1], b[1]) - 0.004 <= lat <= max(a[1], b[1]) + 0.004:
@@ -727,6 +740,58 @@ class TrackGraph:
             path.append(last)
         path.append(start)
         return list(reversed(path))
+
+
+    def forward_match(self, first, last, max_cost):
+        # Route from every plausible outgoing track in one search. At a large
+        # station the closest projections can all be on the wrong platforms.
+        arrivals = defaultdict(list)
+        for offset, edge, end in last:
+            for point in edge:
+                arrivals[point].append((3 * offset + track_distance(point, end), end))
+        queue, distances, parents = [], {}, {}
+        for offset, edge, start in first:
+            for point in edge:
+                state = point, start
+                cost = 3 * offset + track_distance(start, point)
+                if cost < distances.get(state, math.inf):
+                    distances[state] = cost
+                    heapq.heappush(queue, (cost, state))
+        best, result = max_cost, None
+        while queue:
+            cost, state = heapq.heappop(queue)
+            if cost >= best:
+                break
+            if cost != distances[state]:
+                continue
+            point, previous = state
+            for remainder, end in arrivals.get(point, ()):
+                if cost + remainder < best and self.forward_turn(previous, point, end):
+                    best, result = cost + remainder, (state, end)
+            for neighbor, length in self.neighbours[point].items():
+                next_state = neighbor, point
+                next_cost = cost + length
+                if next_cost < min(distances.get(next_state, math.inf), best) and self.forward_turn(previous, point, neighbor):
+                    distances[next_state], parents[next_state] = next_cost, state
+                    heapq.heappush(queue, (next_cost, next_state))
+        if result is None:
+            return None
+        state, end = result
+        path = [end, state[0]]
+        while state in parents:
+            state = parents[state]
+            path.append(state[0])
+        path.append(state[1])
+        return list(reversed(path))
+
+    @staticmethod
+    def forward_turn(previous, point, following):
+        if point == previous or point == following:
+            return True
+        dx, dy = (point[0] - previous[0]) * 0.62, point[1] - previous[1]
+        ex, ey = (following[0] - point[0]) * 0.62, following[1] - point[1]
+        dot = dx * ex + dy * ey
+        return dot >= 0 or dot * dot <= 0.0676 * (dx * dx + dy * dy) * (ex * ex + ey * ey)
 
 
 OSM_API = "https://api.openstreetmap.org/api/0.6"
@@ -1218,6 +1283,7 @@ def refresh_national_rail_stations(catalogue, output_dir, archive, service_date)
             print(f"{warning}National Rail direction data unavailable: {error}", flush=True)
     if current["boards"]:
         incomplete = refresh_station_metadata(current, previous["boards"])
+        annotate_pay_as_you_go(current["boards"].values())
         if incomplete:
             print(f"{warning}National Rail station details could not be refreshed for {', '.join(incomplete)}", flush=True)
         output_dir.mkdir(parents=True, exist_ok=True)
@@ -1227,6 +1293,26 @@ def refresh_national_rail_stations(catalogue, output_dir, archive, service_date)
     else:
         print(f"{warning}No National Rail station snapshot is available", flush=True)
         status = "unavailable"
+    if archive is not None:
+        try:
+            topology = download(f"{API}/{TOPOLOGY_PATH}")
+            geographic = generate_geo_map(archive, topology, service_date, current["boards"])
+            output_dir.mkdir(parents=True, exist_ok=True)
+            geographic_output = output_dir / "national-rail-geo-map.json"
+            previous_geo = json.loads(geographic_output.read_bytes()) if geographic_output.is_file() else {}
+            incomplete = refresh_geo_station_metadata(geographic, previous_geo.get("stations", ()), current["boards"])
+            if incomplete:
+                print(f"{warning}National Rail geographic station details unavailable for {len(incomplete)} stations", flush=True)
+            try:
+                tracks = load_geo_tracks(output_dir / "rail-track-sources" / "national-rail-osm.json", geographic["segments"])
+                match_geo_tracks(geographic, tracks, TrackGraph, track_distance, previous_geo.get("segments", ()))
+            except (OSError, RuntimeError, ValueError, KeyError) as error:
+                print(f"{warning}National Rail track geometry unavailable: {error}", flush=True)
+                match_geo_tracks(geographic, (), TrackGraph, track_distance, previous_geo.get("segments", ()))
+            write_atomic(geographic_output, encode(geographic))
+            print(f"Wrote geographic National Rail map with {len(geographic['stations'])} stations", flush=True)
+        except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile) as error:
+            print(f"{warning}Geographic National Rail map unavailable: {error}", flush=True)
     if actions_output := os.environ.get("GITHUB_OUTPUT"):
         with open(actions_output, "a", encoding="utf-8") as stream:
             print(f"national_rail_stations_status={status}", file=stream)

@@ -372,6 +372,14 @@ def station_layout_url(url, page):
     return None
 
 
+def rich_text(node):
+    if not isinstance(node, dict):
+        return ""
+    if node.get("nodeType") == "text":
+        return node.get("value") or ""
+    return " ".join(rich_text(child) for child in (node.get("content") or ()))
+
+
 def station_details(board, page):
     match = re.search(r'<script\b[^>]*\bid="__NEXT_DATA__"[^>]*>(.*?)</script>', page, re.S)
     if not match:
@@ -386,7 +394,8 @@ def station_details(board, page):
     if isinstance(lat, (int, float)) and isinstance(lng, (int, float)) and 49 <= lat <= 61 and -9 <= lng <= 3:
         details["location"] = {"lat": lat, "lng": lng}
     accessibility = station.get("stationAccessibility") or {}
-    access = (accessibility.get("stepFreeCategory") or {}).get("value") or ""
+    step_free = accessibility.get("stepFreeCategory") or {}
+    access = step_free.get("value") or rich_text(step_free.get("notes"))
     if category := re.search(r"\bcategory\s+(B[123]?|A|C)\b", access, re.I):
         details["stepFreeCategory"] = category[1].upper()
 

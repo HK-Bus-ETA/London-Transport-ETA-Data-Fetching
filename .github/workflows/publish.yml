@@ -52,7 +52,9 @@ jobs:
         with:
           ref: data
           path: previous-national-rail-data
-          sparse-checkout: national-rail-stations.json
+          sparse-checkout: |
+            national-rail-stations.json
+            national-rail-geo-map.json
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - name: Generate the catalogue
@@ -61,9 +63,11 @@ jobs:
         env:
           TFL_APP_KEY: ${{ secrets.TFL_APP_KEY }}
         run: |
-          if [ -f previous-national-rail-data/national-rail-stations.json ]; then
-            install -D -m 644 previous-national-rail-data/national-rail-stations.json site/national-rail-stations.json
-          fi
+          for name in national-rail-stations.json national-rail-geo-map.json; do
+            if [ -f "previous-national-rail-data/$name" ]; then
+              install -D -m 644 "previous-national-rail-data/$name" "site/$name"
+            fi
+          done
           python -u generate_london_catalogue.py site
       - name: Validate and stage public data
         if: github.event_name != 'push'
@@ -92,7 +96,7 @@ jobs:
           shutil.copyfile("PRIVACY_POLICY.html", public / "PRIVACY_POLICY.html")
           for name in ("manifest.json", f"data-{version}.json"):
               shutil.copyfile(site / name, public / name)
-          for name in ("rail-station-data.json", "national-rail-stations.json"):
+          for name in ("rail-station-data.json", "national-rail-stations.json", "national-rail-geo-map.json"):
               station_data = site / name
               if station_data.is_file():
                   shutil.copyfile(station_data, public / name)

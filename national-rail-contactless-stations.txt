@@ -1,0 +1,152 @@
+# National Rail contactless PAYG capping stations beyond London zones 1–9.
+# https://www.nationalrail.co.uk/tickets-railcards-and-offers/buying-a-ticket/pay-as-you-go-with-contactless/pay-as-you-go-with-contactless-caps/
+# Published list effective 8 March 2026. One CRS code per line.
+APS # Apsley
+AFS # Ashford (Surrey)
+AHD # Ashtead
+AYS # Aylesbury
+AVP # Aylesbury Vale Parkway
+BDK # Baldock
+BSO # Basildon
+BBL # Bat & Ball
+BAY # Bayford
+BCF # Beaconsfield
+BPA # Beaulieu Park
+BEF # Benfleet
+BKM # Berkhamsted
+BIC # Billericay
+BIS # Bishops Stortford
+BLY # Bletchley
+BNE # Bourne End
+BXW # Box Hill & Westhumble
+BWO # Bricket Wood
+BPK # Brookmans Park
+BXB # Broxbourne
+BNM # Burnham Bucks
+CFH # Chafford Hundred
+CHW # Chalkwell
+CED # Cheddington
+CHM # Chelmsford
+COO # Cookham
+CUF # Cuffley
+DAT # Datchet
+DNM # Denham
+DGC # Denham Golf Club
+DKG # Dorking (Main)
+DMS # Dormans
+DNG # Dunton Green
+ELD # Earlswood (Surrey)
+EGR # East Grinstead
+ETL # East Tilbury
+EGH # Egham
+EPS # Epsom
+EYN # Eynsford
+FZP # Furze Platt
+GSN # Garston Herts
+GTW # Gatwick Airport (excluding Gatwick Express)
+GER # Gerrards Cross
+GRY # Grays
+GMN # Great Missenden
+HLN # Harlington (Bedfordshire)
+HPD # Harpenden
+HWM # Harlow Mill
+HWN # Harlow Town
+HAT # Hatfield
+HAP # Hatfield Peverel
+HML # Hemel Hempstead
+HOT # Henley on Thames
+HFE # Hertford East
+HFN # Hertford North
+HWY # High Wycombe
+HIT # Hitchin
+HOC # Hockley
+HOR # Horley
+HWW # How Wood
+HUR # Hurst Green
+INT # Ingatestone
+IVR # Iver
+KMP # Kempton Park
+KGL # Kings Langley
+KBW # Knebworth
+LAI # Laindon
+LNY # Langley (Berks)
+LEA # Leagrave
+LHD # Leatherhead
+LES # Leigh on Sea
+LBZ # Leighton Buzzard
+LET # Letchworth Garden City
+LFD # Lingfield
+LTK # Little Kimble
+LUT # Luton
+LTN # Luton Airport Parkway
+MAI # Maidenhead
+MLW # Marlow
+MHM # Merstham
+MRS # Monks Risborough
+OCK # Ockenden
+OTF # Otford
+OXT # Oxted
+PKT # Park Street
+PSE # Pitsea
+PBR # Potters Bar
+PRR # Princes Risborough
+PRL # Prittlewell
+PFL # Purfleet
+RDT # Radlett
+RLG # Rayleigh
+RDG # Reading
+RDH # Redhill
+REI # Reigate
+RFD # Rochford
+RYN # Roydon
+RYH # Rye House
+SAF # Salfords (Surrey)
+SDR # Saunderton
+SAW # Sawbridgeworth
+SRG # Seer Green & Jordans
+SEV # Sevenoaks
+SNF # Shenfield
+SHP # Shepperton
+SHI # Shiplake
+SRY # Shoeburyness
+SEH # Shoreham (Kent)
+SLO # Slough
+SIA # Southend Airport
+SOC # Southend Central
+SOE # Southend East
+SOV # Southend Victoria
+SAA # St Albans Abbey
+SAC # St Albans City
+SMT # St Margarets (Herts)
+SNS # Staines
+SFO # Stanford le Hope
+SSD # Stansted Airport
+SST # Stansted Mountfitchet
+SVG # Stevenage
+SKM # Stoke Mandeville
+SUU # Sunbury
+SNY # Sunnymeads
+TAP # Taplow
+TPB # Thorpe Bay
+TIL # Tilbury Town
+TRI # Tring
+TWY # Twyford
+UPH # Upper Halliford
+VIR # Virginia Water
+WAR # Ware
+WGV # Wargrave
+WFJ # Watford Junction
+WFN # Watford North
+WAS # Watton-at-Stone
+WMG # Welham Green
+WGC # Welwyn Garden City
+WLW # Welwyn North
+WND # Wendover
+WHR # West Horndon
+WCF # Westcliff
+WIC # Wickford
+WNC # Windsor & Eton Central
+WNR # Windsor & Eton Riverside
+WTM # Witham
+WOH # Woldingham
+WRY # Wraysbury
