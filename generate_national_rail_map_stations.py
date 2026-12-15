@@ -24,6 +24,8 @@ CENTRAL = set("BFR CST CHX CTK EUS FST KGX LBG LST MYB MOG PAD STP VIC WAE WAT Z
 INTERCHANGES = {
     "940GZZLUKSX": ("KGX", "STP"),
     "940GZZLUWLO": ("WAT", "WAE"),
+    "940GZZLUTWH": ("FST",),
+    "940GZZLUSPU": ("CTK",),
     "940GZZLUEAC": ("EPH",),
     "940GZZLUWHP": ("WHP",),
     "910GCLPHMJ1": ("CLJ",),
@@ -34,12 +36,137 @@ INTERCHANGES = {
     "910GBUSHYDC": ("BSH",),
 }
 
+SOUTH_WEST_DIRECTIONS = {
+    **dict.fromkeys(("EAD", "WIM", "SUR", "WOK", "BSK"), "Via Wimbledon or Surbiton"),
+    **dict.fromkeys(("WNT", "PUT", "BNS", "RMD", "TWI", "HOU", "SNS"), "Via Putney"),
+}
+
+
+KENT_DIRECTIONS = {
+    **dict.fromkeys("DEP GNW MZH WCB CTN WWA PLU ERH".split(), "Via Greenwich and Woolwich"),
+    **dict.fromkeys("GRP ESD CIT PET ORP SEV TON TBW".split(), "Via Hither Green towards Orpington or Tonbridge"),
+    **dict.fromkeys("LEE MTG NEH SID AYP BXY GRV".split(), "Via Sidcup"),
+    **dict.fromkeys("BKH KDB ELW FCN WLI".split(), "Via Blackheath and Bexleyheath"),
+    **dict.fromkeys("LAD CFB LSY NBC CLK ELE HYS".split(), "Via Catford Bridge towards Hayes"),
+    **dict.fromkeys("RTR CTM GLM RAI SAY OTF BRG WMA MDE".split(), "Towards the Medway Towns or Maidstone"),
+    "DFD": "Towards Dartford",
+}
+
+ESSEX_DIRECTIONS = {
+    **dict.fromkeys("DDK RNM PFL GRY".split(), "Via Rainham towards Grays"),
+    **dict.fromkeys("OCK CFH".split(), "Via Ockendon"),
+    **dict.fromkeys("WHR LAI BSO PSE BEF LES SRY".split(), "Via Basildon towards Southend"),
+}
+
+GREAT_NORTHERN_DIRECTIONS = {
+    **dict.fromkeys("BOP PAL WIH GPK ENC CWH CUF BAY HFN".split(), "Via Hertford North"),
+    **dict.fromkeys("NSG PBR HAT WGC WLW KBW".split(), "Via Welwyn Garden City"),
+    **dict.fromkeys("BDK AWM RYS CMS CBG CMB ELY KLN".split(), "Towards Cambridge and King’s Lynn"),
+    **dict.fromkeys("ARL BIW SDY SNO HUN PBO".split(), "Towards Huntingdon and Peterborough"),
+}
+
+THAMESLINK_DIRECTIONS = {
+    **dict.fromkeys("WHP CRI BCZ HEN MIL ELS SAC HPD LTN LUT LEA BDM".split(), "Towards St Albans, Luton or Bedford"),
+    **dict.fromkeys("LBG ECR GTW TBD HHE BTN".split(), "Via London Bridge"),
+    **dict.fromkeys("EPH LGJ HNH TUH STE MTC MIJ SUO".split(), "Via Elephant & Castle"),
+}
+
+CORRIDOR_DIRECTIONS = {
+    "CLJ": {
+        "WAT": "Towards Waterloo",
+        "VIC": "Towards Victoria",
+        "LBG": "Towards London Bridge",
+        **SOUTH_WEST_DIRECTIONS,
+        **dict.fromkeys(("WSW", "BAL", "ECR", "RDH", "GTW"), "Towards Balham, Croydon or Gatwick"),
+        **dict.fromkeys(("IMW", "WBP", "KPA", "SPB", "WFJ"), "Via Imperial Wharf towards Watford"),
+    },
+    "WAT": SOUTH_WEST_DIRECTIONS,
+    "BFR": {**dict.fromkeys(("CTK", "ZFD", "STP"), "Towards Farringdon and St Pancras"), **THAMESLINK_DIRECTIONS},
+    "CST": KENT_DIRECTIONS,
+    "CHX": KENT_DIRECTIONS,
+    "CTK": {"BFR": "Towards Blackfriars", "STP": "Towards St Pancras", **THAMESLINK_DIRECTIONS, **GREAT_NORTHERN_DIRECTIONS},
+    "EUS": {
+        **dict.fromkeys("HRW BSH WFJ KGL APS HML BKM TRI LBZ BLY MKC".split(), "Via Watford or Milton Keynes"),
+        **dict.fromkeys("NUN ATH COV BHI BHM WVH".split(), "Towards Coventry and Birmingham"),
+        **dict.fromkeys("STA CRE WML SPT MAN MAC SOT RUN LPY LIV PRE LAN OXN CAR GLC STG PTH INV".split(), "Towards the North West or Scotland"),
+    },
+    "FST": ESSEX_DIRECTIONS,
+    "KGX": {
+        **GREAT_NORTHERN_DIRECTIONS,
+        **dict.fromkeys("GRA DON YRK NTR DAR DHM NCL LDS EDB".split(), "Towards Yorkshire, the North East or Scotland"),
+    },
+    "LBG": {
+        "BFR": "Towards Blackfriars",
+        "CST": "Towards Cannon Street",
+        **dict.fromkeys(("WAE", "CHX"), "Towards Waterloo East and Charing Cross"),
+        **KENT_DIRECTIONS,
+        **dict.fromkeys("NWD ECR WCY SCY PUR GTW".split(), "Towards Croydon or Gatwick"),
+        **dict.fromkeys("NXG BCY HPA FOH SYD CYP".split(), "Via Forest Hill and Sydenham"),
+        **dict.fromkeys("SBM QRP PMR EDW NDL TUH".split(), "Via Peckham Rye and Tulse Hill"),
+    },
+    "LST": {
+        **dict.fromkeys("TOM PON BMD ENL WLC CHN BXB HWN BIS CMB HFE SSD".split(), "Via Tottenham Hale"),
+        **dict.fromkeys("SNF BIC WIC RLG HOC SOV INT CHM WTM COL MNG IPS NRW".split(), "Towards Shenfield, Southend Victoria or East Anglia"),
+        **ESSEX_DIRECTIONS,
+    },
+    "MOG": GREAT_NORTHERN_DIRECTIONS,
+    "MYB": {
+        **dict.fromkeys("HOH RIC CLW CFO AMR GMN WND".split(), "Via Amersham"),
+        **dict.fromkeys("WCX NLT SRU WRU DNM DGC GER BCF HWY".split(), "Via High Wycombe"),
+    },
+    "OLD": {"MOG": "Towards Moorgate", **GREAT_NORTHERN_DIRECTIONS},
+    "PAD": {
+        **dict.fromkeys(("HXX", "HWV"), "Heathrow Airport"),
+        **dict.fromkeys("SLO MAI TWY RDG DID OXF SWI BRI CDF NBY PLY".split(), "Towards Reading and beyond"),
+    },
+    "STP": {
+        **dict.fromkeys(("ZFD", "CTK", "BFR"), "Towards Farringdon and Blackfriars"),
+        **dict.fromkeys("SFA EBD AFK".split(), "Towards Stratford International and Kent"),
+        **THAMESLINK_DIRECTIONS,
+        **GREAT_NORTHERN_DIRECTIONS,
+        **dict.fromkeys("WEL KET COR MHR LEI NOT DBY SHF".split(), "Towards the East Midlands"),
+    },
+    "VIC": {
+        **dict.fromkeys("BAK CLJ WSW BAL ECR GTW".split(), "Towards Clapham Junction, Croydon or Gatwick"),
+        **dict.fromkeys("BRX HNH WDU SYH PNE KTH BKJ ORP SEV".split(), "Via Herne Hill towards Bromley South or Orpington"),
+        **dict.fromkeys("DMK PMR NHD LEW".split(), "Via Denmark Hill and Peckham Rye"),
+        **dict.fromkeys("BMS RTR CTM GLM RAI SIT SAY OTF BRG WMA MDE".split(), "Towards the Medway Towns or Maidstone"),
+    },
+    "VXH": {"WAT": "Towards Waterloo", **SOUTH_WEST_DIRECTIONS},
+    "WAE": {"CHX": "Towards Charing Cross", **KENT_DIRECTIONS},
+    "FPK": {
+        **dict.fromkeys(("KGX", "STP", "OLD", "MOG"), "Towards central London"),
+        **GREAT_NORTHERN_DIRECTIONS,
+    },
+    "WHP": {
+        **dict.fromkeys(("KTN", "STP", "ZFD"), "Towards St Pancras and central London"),
+        **THAMESLINK_DIRECTIONS,
+    },
+    "SRA": {
+        "LST": "Towards Liverpool Street",
+        **dict.fromkeys("LEB TOM NUM CHN MRW BIS".split(), "Via Tottenham Hale"),
+        **dict.fromkeys("SNF BIC WIC RLG HOC SOV INT CHM WTM COL MNG IPS NRW".split(), "Towards Shenfield, Southend Victoria or East Anglia"),
+        **ESSEX_DIRECTIONS,
+    },
+    **dict.fromkeys(("LHS", "WEH", "BKG"), {
+        **dict.fromkeys(("FST", "LST"), "Towards central London"),
+        **ESSEX_DIRECTIONS,
+    }),
+    "TOM": {
+        **dict.fromkeys(("LST", "SRA"), "Towards Liverpool Street or Stratford"),
+        **dict.fromkeys("NUM CHN HFE BIS SSD CMB".split(), "Towards Hertford East, Stansted or Cambridge"),
+    },
+    "WIM": {
+        **dict.fromkeys(("CLJ", "WAT"), "Towards Clapham Junction or Waterloo"),
+        **dict.fromkeys(("BFR", "EPH", "LGJ"), "Towards central London via Thameslink"),
+        **dict.fromkeys("WSU SUC SUO CSB WLT WDO".split(), "Towards Sutton"),
+        **dict.fromkeys("RAY NEM TOL SUR KNG WOK EPS".split(), "Towards Surbiton, Kingston or Epsom"),
+    },
+}
+
 NAMED_DIRECTIONS = {
-    "CLJ": {"WAT": "Towards Waterloo", "VIC": "Towards Victoria", "LBG": "Towards London Bridge"},
-    "WIM": {"WAT": "Towards Waterloo", "BFR": "Towards Central London via Thameslink", "SUO": "Towards Sutton"},
     "LBG": {"BFR": "Towards Blackfriars", "CST": "Towards Cannon Street", "WAE": "Towards Waterloo East and Charing Cross",
             "CHX": "Towards Waterloo East and Charing Cross"},
-    "WAE": {"CHX": "Towards Charing Cross", "LBG": "Towards London Bridge"},
     "ZFD": {"STP": "Towards St Pancras", "CTK": "Towards Blackfriars"},
     "CTK": {"ZFD": "Towards Farringdon and St Pancras", "BFR": "Towards Blackfriars"},
     "BFR": {"CTK": "Towards Farringdon and St Pancras", "ZFD": "Towards Farringdon and St Pancras",
@@ -148,16 +275,18 @@ def generate(gtfs, catalogue, map_stop_ids, from_date):
     boards = {}
     for code, departures in sorted(following.items()):
         station = crs[code]
-        terminal = code not in through or (len(departures) == 1 and code not in NAMED_DIRECTIONS and code not in towards_london)
-        radial = code in towards_london and code not in CENTRAL
-        directions = NAMED_DIRECTIONS.get(code, {})
+        corridor_grouping = code in CORRIDOR_DIRECTIONS
+        directions = {**NAMED_DIRECTIONS.get(code, {}), **CORRIDOR_DIRECTIONS.get(code, {})}
+        terminal = code not in through or (len(departures) == 1 and not directions and code not in towards_london)
+        radial = not corridor_grouping and code in towards_london and code not in CENTRAL
+        group_departures = not terminal or corridor_grouping
         if not directions and not radial and not terminal:
             directions = {next_code: f"Towards {crs[next_code]['stop_name']}"
                           for next_code, _ in departures.most_common(2)}
         # A fast service may skip all the usual direction landmarks. Use later calling points
         # only where the timetable associates each one with a single named direction.
         labels_by_stop = defaultdict(set)
-        if not terminal:
+        if group_departures:
             for pattern in calling_patterns[code]:
                 label = next((directions[stop] for stop in pattern if stop in directions), None)
                 if label:
@@ -165,6 +294,7 @@ def generate(gtfs, catalogue, map_stop_ids, from_date):
                         labels_by_stop[stop].add(label)
         fallback_directions = {stop: next(iter(labels)) for stop, labels in labels_by_stop.items()
                                if stop not in directions and len(labels) == 1}
+        # Keep the legacy heading for clients that still flatten terminus boards.
         if terminal:
             direction_labels = ["Departures"]
         else:
@@ -184,6 +314,8 @@ def generate(gtfs, catalogue, map_stop_ids, from_date):
         boards[code] = {"crs": code, "name": station["stop_name"], "url": station["stop_url"],
                         "terminal": terminal, "towardsLondon": radial, "directions": directions,
                         "directionLabels": direction_labels}
+        if corridor_grouping:
+            boards[code]["corridorGrouping"] = True
         if fallback_directions:
             boards[code]["fallbackDirections"] = fallback_directions
     return {
