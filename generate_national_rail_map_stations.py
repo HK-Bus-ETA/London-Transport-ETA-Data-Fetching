@@ -228,6 +228,19 @@ def read_gtfs(path, from_date):
     return stations, calls
 
 
+def corridor_direction_order(directions):
+    stops_by_label = defaultdict(set)
+    for stop, label in directions.items():
+        stops_by_label[label].add(stop)
+
+    def sort_key(label):
+        name = label.casefold()
+        towards_central = "central london" in name or stops_by_label[label] <= CENTRAL
+        return not towards_central, name
+
+    return sorted(stops_by_label, key=sort_key)
+
+
 def generate(gtfs, catalogue, map_stop_ids, from_date):
     stations, calls = read_gtfs(gtfs, from_date)
     crs = {stop["stop_code"]: stop for stop in stations.values()}
@@ -316,6 +329,7 @@ def generate(gtfs, catalogue, map_stop_ids, from_date):
                         "directionLabels": direction_labels}
         if corridor_grouping:
             boards[code]["corridorGrouping"] = True
+            boards[code]["directionOrder"] = corridor_direction_order(directions)
         if fallback_directions:
             boards[code]["fallbackDirections"] = fallback_directions
     return {
