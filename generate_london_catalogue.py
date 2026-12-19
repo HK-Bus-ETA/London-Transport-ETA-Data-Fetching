@@ -5,7 +5,7 @@ import argparse
 import concurrent.futures
 from collections import defaultdict
 from datetime import date, datetime, timedelta
-from functools import lru_cache
+from functools import lru_cache, partial
 import heapq
 import hashlib
 import io
@@ -14,6 +14,7 @@ import math
 import os
 from pathlib import Path
 import re
+import shutil
 import sys
 import tempfile
 import threading
@@ -93,7 +94,7 @@ class TflClient:
         self.lock = threading.Lock()
         self.next_request = 0.0
 
-    def get(self, path, **params):
+    def get(self, path, *, allow_missing=False, **params):
         if self.app_key:
             params["app_key"] = self.app_key
         url = f"{API}/{path}"
@@ -112,6 +113,11 @@ class TflClient:
                 with urllib.request.urlopen(request, timeout=30) as response:
                     return json.load(response)
             except urllib.error.HTTPError as error:
+                if allow_missing and error.code == 404:
+                    if attempt == 3:
+                        return None
+                    time.sleep(2 ** attempt)
+                    continue
                 if error.code not in (429, 500, 502, 503, 504) or attempt == 3:
                     raise RuntimeError(f"TfL HTTP {error.code} for {path}") from None
                 if error.code == 429:
@@ -126,8 +132,9 @@ class TflClient:
                     raise RuntimeError(f"Could not read TfL data for {path}") from None
                 time.sleep(2 ** attempt)
 
-    def route(self, line_id):
+    def route(self, line_id, *, allow_missing=False):
         return self.get(f"Line/{urllib.parse.quote(line_id, safe='')}/Route/Sequence/all",
+                        allow_missing=allow_missing,
                         serviceTypes="Regular,Night", excludeCrowding="true")
 
 
@@ -1046,6 +1053,34 @@ def write_atomic(path, content):
             temp_path.unlink(missing_ok=True)
 
 
+def restore_bus_routes(catalogue, line_ids, previous_dir, output_dir):
+    if previous_dir is None:
+        raise RuntimeError(f"No previous catalogue for TfL bus routes: {', '.join(line_ids)}")
+    version = json.loads((previous_dir / "manifest.json").read_bytes())["version"]
+    if not re.fullmatch(r"[a-f0-9]{64}", version):
+        raise RuntimeError("Invalid previous catalogue version")
+    content = (previous_dir / f"data-{version}.json").read_bytes()
+    if hashlib.sha256(content).hexdigest() != version:
+        raise RuntimeError("Previous catalogue hash does not match its manifest")
+    previous = json.loads(content)
+    routes = {
+        key: route for key, route in previous["routes"].items()
+        if route["operator"] == OPERATOR and route["number"].lower() in line_ids
+    }
+    missing = set(line_ids) - {route["number"].lower() for route in routes.values()}
+    if missing:
+        raise RuntimeError(f"No previous route data for TfL bus routes: {', '.join(sorted(missing))}")
+    for key, route in routes.items():
+        for stop in route["stops"]:
+            catalogue["stops"].setdefault(stop, previous["stops"][stop])
+        catalogue["routes"][key] = route
+        source = previous_dir / "bus-journey-times" / f"{key}.json"
+        if source.is_file():
+            destination = output_dir / "bus-journey-times" / source.name
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, destination)
+
+
 def generate(args):
     app_key = os.environ.get("TFL_APP_KEY")
     client = TflClient(app_key, args.requests_per_minute or (450 if app_key else 45))
@@ -1056,13 +1091,18 @@ def generate(args):
         raise RuntimeError("No valid TfL bus line IDs")
     routes, stops = {}, {}
     unavailable = []
+    stale_bus_lines = []
+    fetch_route = client.route if args.routes else partial(client.route, allow_missing=True)
     print(f"Fetching {len(line_ids)} TfL lines", flush=True)
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
-        for i, (line_id, data) in enumerate(zip(line_ids, pool.map(client.route, line_ids)), 1):
-            mode = data.get("mode")
-            add = add_line if mode == "bus" else add_rail_line
-            if mode not in ("bus", *RAIL_MODES) or not add(routes, stops, line_id, data):
-                unavailable.append(line_id)
+        for i, (line_id, data) in enumerate(zip(line_ids, pool.map(fetch_route, line_ids)), 1):
+            if data is None:
+                stale_bus_lines.append(line_id)
+            else:
+                mode = data.get("mode")
+                add = add_line if mode == "bus" else add_rail_line
+                if mode not in ("bus", *RAIL_MODES) or not add(routes, stops, line_id, data):
+                    unavailable.append(line_id)
             if i % 50 == 0:
                 print(f"Fetched {i}/{len(line_ids)} lines", flush=True)
     if unavailable:
@@ -1073,6 +1113,8 @@ def generate(args):
     bus_routes = {key: route for key, route in routes.items() if route["operator"] == OPERATOR}
     if bus_routes:
         apply_ibus_metadata({"routes": bus_routes, "stops": stops}, args.output_dir)
+    if stale_bus_lines:
+        restore_bus_routes(catalogue, stale_bus_lines, args.previous_catalogue_dir, args.output_dir)
     rail_sequences = refresh_rail(catalogue, client) if not args.routes else None
     if any(route["operator"] not in (OPERATOR, REPLACEMENT_BUS) for route in catalogue["routes"].values()):
         publish_rail_waypoints(catalogue, args.output_dir, client, rail_sequences)
@@ -1086,6 +1128,14 @@ def generate(args):
     station_data = fetch_rail_station_data(catalogue, args.output_dir if not args.routes else None)
     output = publish(catalogue, args.output_dir, station_data)
     print(f"Wrote {len(catalogue['routes'])} patterns and {len(catalogue['stops'])} stop IDs to {output}")
+    if stale_bus_lines:
+        lines = ", ".join(stale_bus_lines)
+        print(f"Retained previous data for TfL bus routes after repeated HTTP 404: {lines}", file=sys.stderr)
+        if actions_output := os.environ.get("GITHUB_OUTPUT"):
+            with open(actions_output, "a", encoding="utf-8") as stream:
+                print(f"stale_bus_lines={lines}", file=stream)
+        else:
+            raise RuntimeError(f"Catalogue includes stale TfL bus route data: {lines}")
 
 
 def replacement_stop_name(name):
@@ -1472,6 +1522,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output_dir", type=Path, help="Directory to publish as static files")
     parser.add_argument("--routes", help="Comma-separated route IDs for a small test run")
+    parser.add_argument("--previous-catalogue-dir", type=Path, help="Previous published catalogue and journey times for bus route fallback")
     parser.add_argument("--requests-per-minute", type=int, help="Override the TfL request rate")
     refresh = parser.add_mutually_exclusive_group()
     refresh.add_argument("--refresh-timetables", action="store_true", help="Refresh bus first-stop schedules and journey times in the existing catalogue")

@@ -46,15 +46,18 @@ jobs:
           path: site/replacement-timetables
           key: replacement-timetables-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: replacement-timetables-v1-
-      - name: Read the previous National Rail station snapshot
+      - name: Read the previously published catalogue and station snapshot
         if: github.event_name != 'push'
         uses: actions/checkout@v6
         with:
           ref: data
-          path: previous-national-rail-data
+          path: previous-data
           sparse-checkout: |
-            national-rail-stations.json
-            national-rail-geo-map.json
+            /manifest.json
+            /data-*.json
+            /bus-journey-times/
+            /national-rail-stations.json
+            /national-rail-geo-map.json
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - name: Generate the catalogue
@@ -64,11 +67,11 @@ jobs:
           TFL_APP_KEY: ${{ secrets.TFL_APP_KEY }}
         run: |
           for name in national-rail-stations.json national-rail-geo-map.json; do
-            if [ -f "previous-national-rail-data/$name" ]; then
-              install -D -m 644 "previous-national-rail-data/$name" "site/$name"
+            if [ -f "previous-data/$name" ]; then
+              install -D -m 644 "previous-data/$name" "site/$name"
             fi
           done
-          python -u generate_london_catalogue.py site
+          python -u generate_london_catalogue.py site --previous-catalogue-dir previous-data
       - name: Validate and stage public data
         if: github.event_name != 'push'
         shell: python
@@ -135,4 +138,11 @@ jobs:
         if: ${{ !cancelled() && (steps.catalogue.outputs.national_rail_stations_status == 'cached' || steps.catalogue.outputs.national_rail_stations_status == 'unavailable') }}
         run: |
           echo "::error title=National Rail station data unavailable::The generator could not refresh the National Rail directions or station information. Prior information was retained where available."
+          exit 1
+      - name: Flag stale TfL bus routes
+        if: ${{ !cancelled() && steps.catalogue.outputs.stale_bus_lines != '' }}
+        env:
+          STALE_BUS_LINES: ${{ steps.catalogue.outputs.stale_bus_lines }}
+        run: |
+          echo "::error title=Stale TfL bus routes::TfL kept returning HTTP 404 for these listed routes. The generated catalogue reused previous data for: ${STALE_BUS_LINES}."
           exit 1
