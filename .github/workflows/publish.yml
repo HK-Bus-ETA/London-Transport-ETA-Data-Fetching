@@ -56,6 +56,7 @@ jobs:
             /manifest.json
             /data-*.json
             /bus-journey-times/
+            /traffic-cameras.json
             /national-rail-stations.json
             /national-rail-geo-map.json
           sparse-checkout-cone-mode: false
@@ -99,7 +100,7 @@ jobs:
           shutil.copyfile("PRIVACY_POLICY.html", public / "PRIVACY_POLICY.html")
           for name in ("manifest.json", f"data-{version}.json"):
               shutil.copyfile(site / name, public / name)
-          for name in ("rail-station-data.json", "national-rail-stations.json", "national-rail-geo-map.json"):
+          for name in ("rail-station-data.json", "national-rail-stations.json", "national-rail-geo-map.json", "traffic-cameras.json"):
               station_data = site / name
               if station_data.is_file():
                   shutil.copyfile(station_data, public / name)
@@ -145,4 +146,9 @@ jobs:
           STALE_BUS_LINES: ${{ steps.catalogue.outputs.stale_bus_lines }}
         run: |
           echo "::error title=Stale TfL bus routes::TfL kept returning HTTP 404 for these listed routes. The generated catalogue reused previous data for: ${STALE_BUS_LINES}."
+          exit 1
+      - name: Flag unavailable TfL traffic camera data
+        if: ${{ !cancelled() && (steps.catalogue.outputs.traffic_camera_status == 'cached' || steps.catalogue.outputs.traffic_camera_status == 'unavailable') }}
+        run: |
+          echo "::error title=TfL traffic cameras unavailable::The camera directory could not be refreshed. The previous directory was retained where available."
           exit 1

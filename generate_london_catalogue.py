@@ -78,6 +78,7 @@ RAIL_MODES = ("tube", "dlr", "overground", "elizabeth-line", "tram")
 USER_AGENT = "LondonTransportETA/1.0"
 RAIL_STATION_DATA = "rail-station-data.json"
 NATIONAL_RAIL_STATIONS = "national-rail-stations.json"
+TRAFFIC_CAMERAS = "traffic-cameras.json"
 NATIONAL_RAIL_MAP_STOP_IDS = Path(__file__).with_name("national-rail-map-stop-ids.json")
 # TfL lists these destinations on its bus blinds and live bus pages.
 # Key by terminal ID so the override cannot rename a short turn.
@@ -1081,6 +1082,41 @@ def restore_bus_routes(catalogue, line_ids, previous_dir, output_dir):
             shutil.copyfile(source, destination)
 
 
+def refresh_traffic_cameras(client, output_dir, previous_dir):
+    destination = output_dir / TRAFFIC_CAMERAS
+    try:
+        cameras = {}
+        for item in client.get("Place/Type/JamCam"):
+            name = item.get("commonName")
+            camera_id = item.get("id", "").removeprefix("JamCams_")
+            lat, lng = item.get("lat"), item.get("lon")
+            if not name or not re.fullmatch(r"\d+\.\d+", camera_id):
+                continue
+            if not (isinstance(lat, (int, float)) and 0 < lat <= 90
+                    and isinstance(lng, (int, float)) and -180 <= lng <= 180):
+                continue
+            properties = {entry.get("key"): entry.get("value") for entry in item.get("additionalProperties", [])}
+            video = properties.get("videoUrl")
+            image = properties.get("imageUrl")
+            if not (isinstance(video, str) and video.startswith("https://")
+                    and isinstance(image, str) and image.startswith("https://")):
+                continue
+            cameras[camera_id] = {"id": camera_id, "name": name, "lat": lat, "lng": lng,
+                                  "videoUrl": video, "imageUrl": image}
+        if not cameras:
+            raise RuntimeError("TfL returned no usable JamCams")
+    except (RuntimeError, TypeError, AttributeError) as error:
+        print(f"Could not refresh TfL traffic cameras: {error}", file=sys.stderr)
+        previous = (previous_dir or output_dir) / TRAFFIC_CAMERAS
+        if previous.is_file():
+            write_atomic(destination, previous.read_bytes())
+            return "cached"
+        return "unavailable"
+    write_atomic(destination, encode([cameras[key] for key in sorted(cameras)]))
+    print(f"Wrote {len(cameras)} TfL traffic camera locations")
+    return "fresh"
+
+
 def generate(args):
     app_key = os.environ.get("TFL_APP_KEY")
     client = TflClient(app_key, args.requests_per_minute or (450 if app_key else 45))
@@ -1120,11 +1156,13 @@ def generate(args):
         publish_rail_waypoints(catalogue, args.output_dir, client, rail_sequences)
         update_rail_station_info(catalogue, client)
     if not args.routes:
+        traffic_camera_status = refresh_traffic_cameras(client, args.output_dir, args.previous_catalogue_dir)
         replacement_status = refresh_replacement_buses(catalogue, client, args.output_dir)
         publish_replacement_bus_waypoints(catalogue, args.output_dir, client)
         if actions_output := os.environ.get("GITHUB_OUTPUT"):
             with open(actions_output, "a", encoding="utf-8") as stream:
                 print(f"replacement_status={replacement_status}", file=stream)
+                print(f"traffic_camera_status={traffic_camera_status}", file=stream)
     station_data = fetch_rail_station_data(catalogue, args.output_dir if not args.routes else None)
     output = publish(catalogue, args.output_dir, station_data)
     print(f"Wrote {len(catalogue['routes'])} patterns and {len(catalogue['stops'])} stop IDs to {output}")
