@@ -32,6 +32,7 @@ INTERCHANGES = {
     "940GZZLUWHP": ("WHP",),
     "910GCLPHMJ1": ("CLJ",),
     "910GFRNDXR": ("ZFD",),
+    "910GNWCRELL": ("NWX",),
     "910GPADTLL": ("PAD",),
     "910GLIVSTLL": ("LST",),
     "910GWATFJDC": ("WFJ",),
@@ -243,9 +244,9 @@ def corridor_direction_order(directions):
     return sorted(stops_by_label, key=sort_key)
 
 
-def radial_direction_labels(patterns):
+def radial_direction_labels(patterns, outbound_loops):
     approaches = {}
-    for pattern in patterns:
+    for pattern in patterns - outbound_loops:
         for index, stop in enumerate(pattern):
             if stop in CENTRAL:
                 approaches[pattern] = pattern[:index]
@@ -257,8 +258,8 @@ def radial_direction_labels(patterns):
 
     labels = {}
     for pattern in patterns:
-        towards_central = pattern in approaches or any(
-            is_short_turn(pattern, approach) for approach in approaches.values()
+        towards_central = pattern not in outbound_loops and (
+            pattern in approaches or any(is_short_turn(pattern, approach) for approach in approaches.values())
         )
         labels[pattern] = "Towards Central London" if towards_central else "Away from Central London"
     return labels
@@ -293,19 +294,29 @@ def generate(gtfs, catalogue, map_stop_ids, from_date):
     through = set()
     towards_london = set()
     calling_patterns = defaultdict(set)
+    outbound_loops = defaultdict(set)
     for trip in calls.values():
         ordered = sorted(trip)
+        central_dropoffs = [i for i, (_, stop, _, dropoff) in enumerate(ordered) if dropoff and stop in CENTRAL]
         boarded = False
+        last_central = None
         for index, (_, station, pickup, _) in enumerate(ordered):
+            if pickup and station in CENTRAL:
+                last_central = index
             if pickup and station in candidates:
                 if boarded:
                     through.add(station)
-                onward = [code for _, code, _, dropoff in ordered[index + 1:] if dropoff and code != station]
+                onward = tuple(code for _, code, _, dropoff in ordered[index + 1:] if dropoff and code != station)
                 if onward:
                     following[station][onward[0]] += 1
-                    calling_patterns[station].add(tuple(onward))
+                    calling_patterns[station].add(onward)
                     if CENTRAL.intersection(onward):
-                        towards_london.add(station)
+                        next_central = next(i for i in central_dropoffs if i > index)
+                        # A loop may start out of London and head back later in the same trip.
+                        if last_central is not None and index - last_central < next_central - index:
+                            outbound_loops[station].add(onward)
+                        else:
+                            towards_london.add(station)
             boarded = boarded or pickup
 
     boards = {}
@@ -320,7 +331,7 @@ def generate(gtfs, catalogue, map_stop_ids, from_date):
             directions = {next_code: f"Towards {crs[next_code]['stop_name']}"
                           for next_code, _ in departures.most_common(2)}
         patterns = calling_patterns[code]
-        radial_labels = radial_direction_labels(patterns) if radial and group_departures else {}
+        radial_labels = radial_direction_labels(patterns, outbound_loops[code]) if radial and group_departures else {}
         pattern_labels = {
             pattern: next((directions[stop] for stop in pattern if stop in directions), radial_labels.get(pattern))
             for pattern in patterns
@@ -328,11 +339,14 @@ def generate(gtfs, catalogue, map_stop_ids, from_date):
         # A train can skip a direction landmark or terminate early. Publish later calling points
         # only when the timetable associates them with a single direction.
         labels_by_stop = defaultdict(set)
+        first_stop_labels = defaultdict(set)
         if group_departures:
             for pattern, label in pattern_labels.items():
                 if label:
                     for stop in pattern:
                         labels_by_stop[stop].add(label)
+                    if radial:
+                        first_stop_labels[pattern[0]].add(label)
         fallback_directions = {stop: next(iter(labels)) for stop, labels in labels_by_stop.items()
                                if stop not in directions and len(labels) == 1}
         # Keep the legacy heading for clients that still flatten terminus boards.
@@ -356,6 +370,10 @@ def generate(gtfs, catalogue, map_stop_ids, from_date):
         if corridor_grouping:
             boards[code]["corridorGrouping"] = True
             boards[code]["directionOrder"] = corridor_direction_order(directions)
+        first_stop_directions = {stop: next(iter(labels)) for stop, labels in first_stop_labels.items()
+                                 if len(labels) == 1}
+        if first_stop_directions:
+            boards[code]["firstStopDirections"] = first_stop_directions
         if fallback_directions:
             boards[code]["fallbackDirections"] = fallback_directions
     return {
