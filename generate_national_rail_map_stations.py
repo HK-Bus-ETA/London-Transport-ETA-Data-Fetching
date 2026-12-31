@@ -17,6 +17,8 @@ from urllib.request import Request, urlopen
 import zipfile
 from zoneinfo import ZoneInfo
 
+from london_rail_first_last import EQUIVALENT_STATIONS
+
 TFL_LINES = {"XR", "LIB", "LIO", "MIL", "SUF", "WEA", "WIN"}
 CENTRAL = set("BFR CST CHX CTK EUS FST KGX LBG LST MYB MOG PAD STP VIC WAE WAT ZFD".split())
 
@@ -241,6 +243,27 @@ def corridor_direction_order(directions):
     return sorted(stops_by_label, key=sort_key)
 
 
+def radial_direction_labels(patterns):
+    approaches = {}
+    for pattern in patterns:
+        for index, stop in enumerate(pattern):
+            if stop in CENTRAL:
+                approaches[pattern] = pattern[:index]
+                break
+
+    def is_short_turn(pattern, approach):
+        remaining = iter(approach)
+        return all(stop in remaining for stop in pattern)
+
+    labels = {}
+    for pattern in patterns:
+        towards_central = pattern in approaches or any(
+            is_short_turn(pattern, approach) for approach in approaches.values()
+        )
+        labels[pattern] = "Towards Central London" if towards_central else "Away from Central London"
+    return labels
+
+
 def generate(gtfs, catalogue, map_stop_ids, from_date):
     stations, calls = read_gtfs(gtfs, from_date)
     crs = {stop["stop_code"]: stop for stop in stations.values()}
@@ -296,12 +319,17 @@ def generate(gtfs, catalogue, map_stop_ids, from_date):
         if not directions and not radial and not terminal:
             directions = {next_code: f"Towards {crs[next_code]['stop_name']}"
                           for next_code, _ in departures.most_common(2)}
-        # A fast service may skip all the usual direction landmarks. Use later calling points
-        # only where the timetable associates each one with a single named direction.
+        patterns = calling_patterns[code]
+        radial_labels = radial_direction_labels(patterns) if radial and group_departures else {}
+        pattern_labels = {
+            pattern: next((directions[stop] for stop in pattern if stop in directions), radial_labels.get(pattern))
+            for pattern in patterns
+        }
+        # A train can skip a direction landmark or terminate early. Publish later calling points
+        # only when the timetable associates them with a single direction.
         labels_by_stop = defaultdict(set)
         if group_departures:
-            for pattern in calling_patterns[code]:
-                label = next((directions[stop] for stop in pattern if stop in directions), None)
+            for pattern, label in pattern_labels.items():
                 if label:
                     for stop in pattern:
                         labels_by_stop[stop].add(label)
@@ -312,19 +340,17 @@ def generate(gtfs, catalogue, map_stop_ids, from_date):
             direction_labels = ["Departures"]
         else:
             labels = set()
-            for pattern in calling_patterns[code]:
-                named = next((directions[stop] for stop in pattern if stop in directions), None)
+            for pattern, named in pattern_labels.items():
                 if not named:
                     matches = {fallback_directions[stop] for stop in pattern if stop in fallback_directions}
                     named = next(iter(matches)) if len(matches) == 1 else None
                 if named:
                     labels.add(named)
-                elif radial:
-                    labels.add("Towards Central London" if CENTRAL.intersection(pattern) else "Away from Central London")
                 else:
                     labels.add("Other departures")
             direction_labels = sorted(labels)
         boards[code] = {"crs": code, "name": station["stop_name"], "url": station["stop_url"],
+                        "fareStopId": EQUIVALENT_STATIONS.get(station["stop_id"], station["stop_id"]),
                         "terminal": terminal, "towardsLondon": radial, "directions": directions,
                         "directionLabels": direction_labels}
         if corridor_grouping:

@@ -156,7 +156,7 @@ def generate_geo_map(archive, topology, service_date, station_boards=None):
     boards = generate(archive, {"stops": {}}, rail_stop_ids, service_date)["boards"]
     for code, board in (station_boards or {}).items():
         if code in boards:
-            boards[code] = {**board, "stationInfo": dict(board.get("stationInfo") or {})}
+            boards[code] = {**boards[code], **board, "stationInfo": dict(board.get("stationInfo") or {})}
     drawn_operators = set().union(*edges.values())
     markers = []
     for stop_id in rail_stop_ids:
