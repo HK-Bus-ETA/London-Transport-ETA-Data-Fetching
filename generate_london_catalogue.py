@@ -262,11 +262,17 @@ def add_journey_times(archive, journeys):
                     waits[row[1]][row[2]] = int(row[3])
 
     stats = {}
-    for trip, (key, stops, time, weight) in journeys.items():
+    stop_departures = {}
+    incomplete = set()
+    for trip, (key, stops, time, days) in journeys.items():
         links = drives.get(trip)
         if not links:
+            incomplete.add(key)
             continue
         dwell = waits.get(trip, {})
+        dates = stop_departures.setdefault(key, {})
+        trip_departures = [time // 60]
+        weight = len(days)
         segments = stats.get(key)
         if segments is None:
             segments = stats[key] = [[0] * 50 for _ in stops[1:]]
@@ -285,7 +291,16 @@ def add_journey_times(archive, journeys):
             segment[hour] += duration * weight
             segment[hour + 1] += weight
             time += duration
-    return stats
+            trip_departures.append(time // 60)
+        if len(trip_departures) != len(stops):
+            incomplete.add(key)
+            continue
+        for day in days:
+            if day not in dates:
+                dates[day] = [set() for _ in stops[:-1]]
+            for row, minute in zip(dates[day], trip_departures):
+                row.add(minute)
+    return stats, stop_departures, incomplete
 
 
 def load_ibus_departures(version, pattern_keys, timing_stops, days):
@@ -300,6 +315,7 @@ def load_ibus_departures(version, pattern_keys, timing_stops, days):
         path = f"{prefix}{agency}/schedule_{agency}_{version}.zip"
         by_route = defaultdict(lambda: [set() for _ in days])
         journeys = {}
+        incomplete = set()
         with zipfile.ZipFile(io.BytesIO(download(f"{IBUS}/{path}"))) as archive:
             block_days = defaultdict(set)
             for name in archive.namelist():
@@ -327,15 +343,28 @@ def load_ibus_departures(version, pattern_keys, timing_stops, days):
                             for on_day in block:
                                 by_route[key][on_day].add(start_time // 60)
                             if pattern in timing_stops:
-                                journeys[row.get("aJourney_Idx").encode()] = key, timing_stops[pattern], start_time, len(block)
+                                journeys[row.get("aJourney_Idx").encode()] = key, timing_stops[pattern], start_time, block
+                            else:
+                                incomplete.add(key)
                         row.clear()
-            stats = add_journey_times(archive, journeys) if journeys else {}
-        return by_route, stats
+            stats, stop_departures, missing_timings = add_journey_times(archive, journeys) if journeys else ({}, {}, set())
+        return by_route, stats, stop_departures, incomplete | missing_timings
 
     scheduled = defaultdict(lambda: [set() for _ in days])
     travel_times = {}
+    dated = {}
+    incomplete = set()
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
-        for records, stats in pool.map(read_agency, agencies):
+        for records, stats, stop_departures, missing_timings in pool.map(read_agency, agencies):
+            incomplete.update(missing_timings)
+            for key, dates in stop_departures.items():
+                route_dates = dated.setdefault(key, {})
+                for day, rows in dates.items():
+                    if day not in route_dates:
+                        route_dates[day] = rows
+                    else:
+                        for target, minutes in zip(route_dates[day], rows):
+                            target.update(minutes)
             for key, departures in records.items():
                 for target, minutes in zip(scheduled[key], departures):
                     target.update(minutes)
@@ -346,7 +375,22 @@ def load_ibus_departures(version, pattern_keys, timing_stops, days):
                     for target, values in zip(travel_times[key], segments):
                         for i, value in enumerate(values):
                             target[i] += value
-    return scheduled, travel_times
+    return scheduled, travel_times, {key: dates for key, dates in dated.items() if key not in incomplete}
+
+
+def bus_stop_calendar(stop_ids, first_date, days_count, dates):
+    # Most dates reuse a weekly profile. Store each set of stop times once.
+    profiles, profile_indices, day_profiles = [], {}, []
+    empty = [()] * (len(stop_ids) - 1)
+    for day in range(days_count):
+        profile = tuple(tuple(sorted(times)) for times in dates.get(day, empty))
+        index = profile_indices.get(profile)
+        if index is None:
+            index = len(profiles)
+            profile_indices[profile] = index
+            profiles.append(profile)
+        day_profiles.append(index)
+    return {"stopIds": stop_ids, "firstDate": first_date, "dayProfiles": day_profiles, "profiles": profiles}
 
 
 def apply_ibus_metadata(catalogue, output):
@@ -366,7 +410,7 @@ def apply_ibus_metadata(catalogue, output):
     if not days or not patterns:
         raise RuntimeError("TfL iBus data does not cover the current timetable")
     print("Fetching first-stop departures and journey times from iBus schedules", flush=True)
-    schedules, travel_times = load_ibus_departures(version, patterns, timing_stops, days)
+    schedules, travel_times, dated = load_ibus_departures(version, patterns, timing_stops, days)
     if not schedules:
         raise RuntimeError("TfL returned no first-stop departures")
     for route in catalogue["routes"].values():
@@ -388,6 +432,17 @@ def apply_ibus_metadata(catalogue, output):
             "stopIds": route["stops"], "seconds": averages,
         }))
     print(f"Matched journey times for {len(travel_times)}/{len(catalogue['routes'])} patterns", flush=True)
+
+    timetable_dir = output / "bus-stop-timetables"
+    timetable_dir.mkdir(parents=True, exist_ok=True)
+    for key, route in catalogue["routes"].items():
+        path = timetable_dir / f"{key}.json"
+        if key in dated:
+            calendar = bus_stop_calendar(route["stops"], first.isoformat(), len(days), dated[key])
+            write_atomic(path, encode(calendar))
+        else:
+            path.unlink(missing_ok=True)
+    print(f"Matched dated stop timetables for {len(dated)}/{len(catalogue['routes'])} patterns", flush=True)
 
 
 def apply_headsigns(catalogue, headsigns):
@@ -1075,11 +1130,12 @@ def restore_bus_routes(catalogue, line_ids, previous_dir, output_dir):
         for stop in route["stops"]:
             catalogue["stops"].setdefault(stop, previous["stops"][stop])
         catalogue["routes"][key] = route
-        source = previous_dir / "bus-journey-times" / f"{key}.json"
-        if source.is_file():
-            destination = output_dir / "bus-journey-times" / source.name
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(source, destination)
+        for directory in ("bus-journey-times", "bus-stop-timetables"):
+            source = previous_dir / directory / f"{key}.json"
+            if source.is_file():
+                destination = output_dir / directory / source.name
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source, destination)
 
 
 def refresh_traffic_cameras(client, output_dir, previous_dir):
@@ -1420,6 +1476,7 @@ def fetch_rail_station_data(catalogue, output_dir=None):
     warning = "::warning title=Station timetable data::" if os.environ.get("GITHUB_ACTIONS") else ""
     days = service_days(datetime.now(ZoneInfo("Europe/London")).date())
     first_last = {}
+    night_tube = {}
     sources = []
     national_lines = set(NATIONAL_RAIL_LINES.values())
     if stations_by_line.keys() - national_lines:
@@ -1431,13 +1488,16 @@ def fetch_rail_station_data(catalogue, output_dir=None):
         for url in TIMETABLE_URLS:
             try:
                 departures = defaultdict(dict)
-                parse_tfl_rail(rail_archive(download_journey_planner(url)), stations_by_line, days, holidays, departures)
+                overnight = {}
+                parse_tfl_rail(rail_archive(download_journey_planner(url)), stations_by_line, days, holidays,
+                               departures, overnight)
                 if not departures:
                     raise ValueError("No matching departure times")
             except source_errors as error:
                 print(f"{warning}TfL rail timetable unavailable from {url}: {error}", flush=True)
                 continue
             first_last.update(departures)
+            night_tube.update(overnight)
             sources.append("https://tfl.gov.uk/info-for/open-data-users/our-open-data")
             break
     national_rail_archive = None
@@ -1449,16 +1509,18 @@ def fetch_rail_station_data(catalogue, output_dir=None):
     if national_rail_archive is not None and stations_by_line.keys() & national_lines:
         try:
             departures = defaultdict(dict)
-            parse_national_rail(national_rail_archive, routes, days, departures)
+            overnight = {}
+            parse_national_rail(national_rail_archive, routes, days, departures, overnight)
             if not departures:
                 raise ValueError("No matching departure times")
         except source_errors as error:
             print(f"{warning}National Rail timetable unavailable: {error}", flush=True)
         else:
             first_last.update(departures)
+            night_tube.update(overnight)
             sources.append("https://planarnetwork.github.io/gb-transit/feeds/using-this-data/")
     if first_last:
-        stations = first_last_catalogue(first_last)
+        stations = first_last_catalogue(first_last, night_tube)
         station_data["railFirstLast"] = {
             "stations": stations, "fromDate": days[0].isoformat(), "throughDate": days[-1].isoformat(),
             "sources": sources,

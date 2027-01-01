@@ -2,7 +2,7 @@ from collections import defaultdict
 from datetime import date
 import unittest
 
-from london_rail_first_last import add_departures
+from london_rail_first_last import add_departures, first_last_catalogue
 
 
 class FirstLastDeparturesTest(unittest.TestCase):
@@ -43,3 +43,38 @@ class FirstLastDeparturesTest(unittest.TestCase):
 
         self.assertEqual(departures["origin", "rail", "inbound", "short_turn"][day], (600, 600))
         self.assertNotIn(("origin", "rail", "outbound", "short_turn"), departures)
+
+    def test_night_tube_continues_when_feed_splits_service_across_dates(self):
+        friday, saturday, sunday = (date(2027, 1, day) for day in (8, 9, 10))
+        departures = defaultdict(dict)
+        night_tube = {}
+        journeys = [
+            ("windrush", "inbound", [("origin", minute, False), ("terminus", None, True)], (day,))
+            for day, minutes in (
+                (friday, [300, 1548]),
+                (saturday, [123, 139, 153, 1548]),
+                (sunday, [123, 139, 153, 1470]),
+            )
+            for minute in minutes
+        ]
+
+        add_departures(departures, journeys, night_tube)
+        row, = first_last_catalogue(departures, night_tube)["origin"]["windrush"]
+
+        self.assertEqual(row["nightTube"], {"2027-01-08": 2, "2027-01-09": 3, "2027-01-10": 1})
+        self.assertEqual(row["times"]["2027-01-08"], (300, 1548))
+
+    def test_one_late_departure_does_not_count_as_night_tube(self):
+        friday = date(2027, 1, 8)
+        departures = defaultdict(dict)
+        night_tube = {}
+        journeys = [
+            ("central", "outbound", [("origin", minute, False), ("terminus", None, True)], (friday,))
+            for minute in (330, 1580)
+        ]
+
+        add_departures(departures, journeys, night_tube)
+        row, = first_last_catalogue(departures, night_tube)["origin"]["central"]
+
+        self.assertNotIn("nightTube", row)
+        self.assertEqual(row["times"]["2027-01-08"], (330, 1580))

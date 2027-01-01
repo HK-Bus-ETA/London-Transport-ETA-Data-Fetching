@@ -27,6 +27,9 @@ NATIONAL_RAIL_STATION_ALIASES = {
 }
 EQUIVALENT_STATIONS = {"910GCLPHMJ1": "910GCLPHMJC"}
 TIMETABLE_DAYS = 14
+NIGHT_TUBE_LINES = {"central", "jubilee", "northern", "piccadilly", "victoria", "windrush"}
+NIGHT_FIRST = 1
+NIGHT_LAST = 2
 
 
 def service_days(today):
@@ -41,7 +44,7 @@ def rail_archive(payload):
         return archive.read(name)
 
 
-def add_departures(first_last, journeys):
+def add_departures(first_last, journeys, night_tube=None):
     # Keep one row per observed terminus and direction at each boarding station.
     destinations = defaultdict(set)
     for line, direction, calls, _ in journeys:
@@ -51,23 +54,64 @@ def add_departures(first_last, journeys):
                 if minute is not None and stop != destination:
                     destinations[line, direction, stop].add(destination)
 
+    overnight = defaultdict(lambda: defaultdict(int))
     for line, direction, calls, days in journeys:
         downstream = set()
+        check_night = night_tube is not None and line in NIGHT_TUBE_LINES
         for stop, minute, can_alight in reversed(calls):
             # Include through trains only if they actually let passengers off later in the journey.
             if minute is not None and (termini := destinations.get((line, direction, stop))):
                 for destination in downstream & termini:
                     if stop == destination:
                         continue
-                    by_day = first_last[stop, line, direction, destination]
+                    key = stop, line, direction, destination
+                    by_day = first_last[key]
                     for day in days:
                         earliest, latest = by_day.get(day, (minute, minute))
                         by_day[day] = min(earliest, minute), max(latest, minute)
+                    if check_night:
+                        # Check 02:00–04:30 on either side of the timetable day. Ordinary
+                        # trains after midnight and one-off late departures can still have a last train.
+                        if 120 <= minute < 270:
+                            slot = (minute - 120) // 30
+                        elif 1560 <= minute < 1710:
+                            slot = 5 + (minute - 1560) // 30
+                        else:
+                            continue
+                        for day in days:
+                            overnight[key][day] |= 1 << slot
             if can_alight:
                 downstream.add(stop)
 
+    if night_tube is None:
+        return
+    for key, by_day in overnight.items():
+        flags = {}
+        for day, mask in by_day.items():
+            first = (mask & 31).bit_count() >= 2
+            last = (mask >> 5).bit_count() >= 2
+            if first or last:
+                flags[day] = (NIGHT_FIRST if first else 0) | (NIGHT_LAST if last else 0)
+        # The source can split continuous overnight service between two timetable dates.
+        for day, flag in tuple(flags.items()):
+            if not flag & NIGHT_FIRST:
+                continue
+            previous = day - timedelta(days=1)
+            limits = first_last[key]
+            if previous in limits and 0 <= limits[day][0] + 1440 - limits[previous][1] <= 45:
+                flags[previous] = flags.get(previous, 0) | NIGHT_LAST
+        # Keep it specific to branches and directions that normally have Night Tube.
+        # A special overnight extension to a different branch still has a first and last train.
+        normally_runs = any(
+            (day.weekday() in (5, 6) and flag & NIGHT_FIRST)
+            or (day.weekday() in (4, 5) and flag & NIGHT_LAST)
+            for day, flag in flags.items()
+        )
+        if normally_runs:
+            night_tube[key] = flags
 
-def parse_tfl_rail(payload, stations_by_line, days, holiday_events, first_last):
+
+def parse_tfl_rail(payload, stations_by_line, days, holiday_events, first_last, night_tube=None):
     holidays = {
         date.fromisoformat(event["date"]): {
             "AllBankHolidays", PUBLIC_HOLIDAYS.get(event["title"].replace("'", "’"), "")
@@ -129,10 +173,10 @@ def parse_tfl_rail(payload, stations_by_line, days, holiday_events, first_last):
                              for raw, minute, can_alight in journey_stop_calls(pattern, sections, journey)]
                     if calls and calls[-1][0] is not None:
                         scheduled_journeys.append((line, direction, [call for call in calls if call[0]], dates))
-    add_departures(first_last, scheduled_journeys)
+    add_departures(first_last, scheduled_journeys, night_tube)
 
 
-def parse_national_rail(payload, routes, days, first_last):
+def parse_national_rail(payload, routes, days, first_last, night_tube=None):
     directions = defaultdict(list)
     stations_by_line = defaultdict(set)
     for route in routes.values():
@@ -211,15 +255,18 @@ def parse_national_rail(payload, routes, days, first_last):
                 remapped_calls = [(stop, minute, can_alight)
                                   for stop, (_, minute, can_alight) in zip(stop_ids, known_calls)]
                 scheduled_journeys.append((line, direction, remapped_calls, dates))
-        add_departures(first_last, scheduled_journeys)
+        add_departures(first_last, scheduled_journeys, night_tube)
 
 
-def first_last_catalogue(first_last):
+def first_last_catalogue(first_last, night_tube=None):
     stations = defaultdict(lambda: defaultdict(list))
     for (stop, line, direction, destination), times in sorted(first_last.items()):
-        stations[stop][line].append({
+        row = {
             "direction": direction,
             "destinationId": destination,
             "times": {day.isoformat(): limits for day, limits in sorted(times.items())},
-        })
+        }
+        if night_tube and (flags := night_tube.get((stop, line, direction, destination))):
+            row["nightTube"] = {day.isoformat(): flag for day, flag in sorted(flags.items())}
+        stations[stop][line].append(row)
     return stations

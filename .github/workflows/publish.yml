@@ -56,6 +56,7 @@ jobs:
             /manifest.json
             /data-*.json
             /bus-journey-times/
+            /bus-stop-timetables/
             /traffic-cameras.json
             /national-rail-stations.json
             /national-rail-geo-map.json
@@ -104,7 +105,7 @@ jobs:
               station_data = site / name
               if station_data.is_file():
                   shutil.copyfile(station_data, public / name)
-          for name in ("bus-journey-times", "rail-waypoints", "rail-waypoints-osm", "replacement-bus-waypoints"):
+          for name in ("bus-journey-times", "bus-stop-timetables", "rail-waypoints", "rail-waypoints-osm", "replacement-bus-waypoints"):
               source = site / name
               if source.is_dir():
                   shutil.copytree(source, public / name)
