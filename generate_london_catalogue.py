@@ -47,6 +47,7 @@ from london_replacement_buses import (
     replacement_buses,
 )
 from london_station_info import TOPOLOGY_PATH, build_station_info, read_stations
+from london_rail_access import build_map_access
 
 
 API = "https://api.tfl.gov.uk"
@@ -77,6 +78,7 @@ STOP_DIRECTIONS = {
 RAIL_MODES = ("tube", "dlr", "overground", "elizabeth-line", "tram")
 USER_AGENT = "LondonTransportETA/1.0"
 RAIL_STATION_DATA = "rail-station-data.json"
+RAIL_MAP_ACCESS = "rail-map-access-v1.json"
 NATIONAL_RAIL_STATIONS = "national-rail-stations.json"
 TRAFFIC_CAMERAS = "traffic-cameras.json"
 NATIONAL_RAIL_MAP_STOP_IDS = Path(__file__).with_name("national-rail-map-stop-ids.json")
@@ -1210,7 +1212,7 @@ def generate(args):
     rail_sequences = refresh_rail(catalogue, client) if not args.routes else None
     if any(route["operator"] not in (OPERATOR, REPLACEMENT_BUS) for route in catalogue["routes"].values()):
         publish_rail_waypoints(catalogue, args.output_dir, client, rail_sequences)
-        update_rail_station_info(catalogue, client)
+        update_rail_station_info(catalogue, client, args.output_dir if not args.routes else None)
     if not args.routes:
         traffic_camera_status = refresh_traffic_cameras(client, args.output_dir, args.previous_catalogue_dir)
         replacement_status = refresh_replacement_buses(catalogue, client, args.output_dir)
@@ -1398,15 +1400,37 @@ def refresh_replacement_buses(catalogue, client, output_dir):
     return "cached" if source == cache else "fresh"
 
 
-def update_rail_station_info(catalogue, client):
+def update_rail_station_info(catalogue, client, output_dir=None):
     try:
         points = read_stations(client, RAIL_MODES)
-        info = build_station_info(catalogue, points, download(f"{API}/{TOPOLOGY_PATH}"))
+        topology = download(f"{API}/{TOPOLOGY_PATH}")
+        info = build_station_info(catalogue, points, topology)
         if info:
             catalogue["railStationInfo"] = info
         print(f"Matched station facilities, access and fare zones for {len(info)} station IDs", flush=True)
     except (RuntimeError, OSError, KeyError, ValueError, zipfile.BadZipFile) as error:
         print(f"TfL station metadata unavailable: {error}", file=sys.stderr)
+        if output_dir is not None:
+            warn_map_access_unavailable(error)
+        return
+    if output_dir is not None:
+        try:
+            output = output_dir / RAIL_MAP_ACCESS
+            previous = json.loads(output.read_bytes()) if output.is_file() else None
+            access = build_map_access(info, topology, previous)
+            output.parent.mkdir(parents=True, exist_ok=True)
+            write_atomic(output, encode(access))
+            print(f"Wrote access and lift layout for {len(access['topology'])} rail stations", flush=True)
+        except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile) as error:
+            warn_map_access_unavailable(error)
+
+
+def warn_map_access_unavailable(error):
+    warning = "::warning title=Rail map accessibility::" if os.environ.get("GITHUB_ACTIONS") else ""
+    print(f"{warning}Could not refresh the Tube map accessibility snapshot: {error}", file=sys.stderr)
+    if actions_output := os.environ.get("GITHUB_OUTPUT"):
+        with open(actions_output, "a", encoding="utf-8") as stream:
+            print("rail_map_access_stale=true", file=stream)
 
 
 def refresh_national_rail_stations(catalogue, output_dir, archive, service_date):
@@ -1650,7 +1674,7 @@ def main():
                 client = TflClient(app_key, args.requests_per_minute or (450 if app_key else 45))
                 rail_sequences = refresh_rail(catalogue, client)
                 publish_rail_waypoints(catalogue, args.output_dir, client, rail_sequences)
-                update_rail_station_info(catalogue, client)
+                update_rail_station_info(catalogue, client, args.output_dir)
                 station_data = fetch_rail_station_data(catalogue, args.output_dir)
             else:
                 if args.refresh_bus_branches:

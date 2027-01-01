@@ -1,0 +1,3294 @@
+{
+  "sources": [
+    "https://content.tfl.gov.uk/standard-tube-map.pdf",
+    "https://content.tfl.gov.uk/step-free-tube-guide-map.pdf",
+    "https://api.tfl.gov.uk/stationdata/tfl-stationdata-detailed.zip"
+  ],
+  "guide": "December 2026",
+  "notes": {
+    "940GZZLUBBN": "TfL routes step-free passengers via the Farringdon Long Lane entrance, so use the Farringdon symbol.",
+    "940GZZLUWLO": "Waterloo & City platform access uses a ramp that does not meet the accessibility gradient criteria."
+  },
+  "stops": {
+    "9100NWCRELL1": {
+      "windrush": "platform"
+    },
+    "910GABWDXR": {
+      "elizabeth": "platform"
+    },
+    "910GACTNCTL": {
+      "mildmay": "platform"
+    },
+    "910GACTONML": {
+      "elizabeth": "platform"
+    },
+    "910GANERLEY": {
+      "windrush": "platform"
+    },
+    "910GBARKING": {
+      "suffragette": "platform"
+    },
+    "910GBARKRIV": {
+      "suffragette": "train"
+    },
+    "910GBHILLPK": {
+      "weaver": "platform"
+    },
+    "910GBLCHSRD": {
+      "suffragette": "platform"
+    },
+    "910GBNHAM": {
+      "elizabeth": "platform"
+    },
+    "910GBONDST": {
+      "elizabeth": "train"
+    },
+    "910GBRBY": {
+      "mildmay": "no"
+    },
+    "910GBRBYPK": {
+      "mildmay": "no"
+    },
+    "910GBROCKLY": {
+      "windrush": "platform"
+    },
+    "910GBRTWOOD": {
+      "elizabeth": "platform"
+    },
+    "910GBRUCGRV": {
+      "weaver": "no"
+    },
+    "910GBTHNLGR": {
+      "weaver": "no"
+    },
+    "910GBUSHYDC": {
+      "lioness": "no"
+    },
+    "910GCAMHTH": {
+      "weaver": "no"
+    },
+    "910GCANWHRF": {
+      "elizabeth": "train"
+    },
+    "910GCHDWLHT": {
+      "elizabeth": "platform"
+    },
+    "910GCHESHNT": {
+      "weaver": "platform"
+    },
+    "910GCHINGFD": {
+      "weaver": "platform"
+    },
+    "910GCLAPTON": {
+      "weaver": "no"
+    },
+    "910GCLDNNRB": {
+      "mildmay": "platform"
+    },
+    "910GCLPHHS": {
+      "windrush": "no"
+    },
+    "910GCLPHMJ1": {
+      "mildmay": "platform",
+      "windrush": "platform"
+    },
+    "910GCLPHMJC": {
+      "mildmay": "platform"
+    },
+    "910GCMDNRD": {
+      "mildmay": "platform"
+    },
+    "910GCNDAW": {
+      "windrush": "platform"
+    },
+    "910GCNNB": {
+      "mildmay": "platform",
+      "windrush": "train"
+    },
+    "910GCROUCHH": {
+      "suffragette": "no"
+    },
+    "910GCRPNDPK": {
+      "lioness": "platform"
+    },
+    "910GCRYSTLP": {
+      "windrush": "platform"
+    },
+    "910GCSEAH": {
+      "mildmay": "platform"
+    },
+    "910GCUSTMHS": {
+      "elizabeth": "train"
+    },
+    "910GDALS": {
+      "windrush": "train"
+    },
+    "910GDALSKLD": {
+      "mildmay": "no"
+    },
+    "910GDENMRKH": {
+      "windrush": "platform"
+    },
+    "910GEALINGB": {
+      "elizabeth": "platform"
+    },
+    "910GEDMNGRN": {
+      "weaver": "platform"
+    },
+    "910GEMRSPKH": {
+      "liberty": "platform"
+    },
+    "910GENFLDTN": {
+      "weaver": "platform"
+    },
+    "910GEUSTON": {
+      "lioness": "platform"
+    },
+    "910GFNCHLYR": {
+      "mildmay": "no"
+    },
+    "910GFORESTH": {
+      "windrush": "platform"
+    },
+    "910GFRNDXR": {
+      "elizabeth": "train"
+    },
+    "910GFRSTGT": {
+      "elizabeth": "platform"
+    },
+    "910GGIDEAPK": {
+      "elizabeth": "platform"
+    },
+    "910GGNRSBRY": {
+      "mildmay": "no"
+    },
+    "910GGODMAYS": {
+      "elizabeth": "platform"
+    },
+    "910GGOSPLOK": {
+      "mildmay": "platform",
+      "suffragette": "platform"
+    },
+    "910GHACKNYC": {
+      "mildmay": "platform"
+    },
+    "910GHACKNYW": {
+      "mildmay": "platform"
+    },
+    "910GHAGGERS": {
+      "windrush": "train"
+    },
+    "910GHAKNYNM": {
+      "weaver": "no"
+    },
+    "910GHANWELL": {
+      "elizabeth": "platform"
+    },
+    "910GHARLSDN": {
+      "lioness": "no"
+    },
+    "910GHAYESAH": {
+      "elizabeth": "platform"
+    },
+    "910GHEDSTNL": {
+      "lioness": "platform"
+    },
+    "910GHGHI": {
+      "mildmay": "platform",
+      "windrush": "platform"
+    },
+    "910GHGHMSPK": {
+      "weaver": "platform"
+    },
+    "910GHMPSTDH": {
+      "mildmay": "platform"
+    },
+    "910GHOMRTON": {
+      "mildmay": "platform"
+    },
+    "910GHONROPK": {
+      "windrush": "platform"
+    },
+    "910GHOXTON": {
+      "windrush": "train"
+    },
+    "910GHRGYGL": {
+      "suffragette": "platform"
+    },
+    "910GHRLDWOD": {
+      "elizabeth": "platform"
+    },
+    "910GHROW": {
+      "lioness": "platform"
+    },
+    "910GHTCHEND": {
+      "lioness": "platform"
+    },
+    "910GHTRWAPT": {
+      "elizabeth": "train"
+    },
+    "910GHTRWTM4": {
+      "elizabeth": "train"
+    },
+    "910GHTRWTM5": {
+      "elizabeth": "train"
+    },
+    "910GILFORD": {
+      "elizabeth": "platform"
+    },
+    "910GIVER": {
+      "elizabeth": "platform"
+    },
+    "910GKENOLYM": {
+      "mildmay": "platform"
+    },
+    "910GKENR": {
+      "mildmay": "platform"
+    },
+    "910GKENSLG": {
+      "lioness": "no"
+    },
+    "910GKEWGRDN": {
+      "mildmay": "platform"
+    },
+    "910GKLBRNHR": {
+      "lioness": "no"
+    },
+    "910GKNTSHTW": {
+      "mildmay": "no"
+    },
+    "910GKTON": {
+      "lioness": "no"
+    },
+    "910GLANGLEY": {
+      "elizabeth": "platform"
+    },
+    "910GLEYTNMR": {
+      "suffragette": "no"
+    },
+    "910GLIVST": {
+      "elizabeth": "platform",
+      "weaver": "platform"
+    },
+    "910GLIVSTLL": {
+      "elizabeth": "train"
+    },
+    "910GLONFLDS": {
+      "weaver": "no"
+    },
+    "910GLYTNSHR": {
+      "suffragette": "no"
+    },
+    "910GMANRPK": {
+      "elizabeth": "platform"
+    },
+    "910GMDNHEAD": {
+      "elizabeth": "platform"
+    },
+    "910GMRYLAND": {
+      "elizabeth": "platform"
+    },
+    "910GNEWXGTE": {
+      "windrush": "platform"
+    },
+    "910GNORWDJ": {
+      "windrush": "platform"
+    },
+    "910GNWCRELL": {
+      "windrush": "platform"
+    },
+    "910GNWEMBLY": {
+      "lioness": "no"
+    },
+    "910GPADTLL": {
+      "elizabeth": "train"
+    },
+    "910GPADTON": {
+      "elizabeth": "platform"
+    },
+    "910GPCKHMQD": {
+      "windrush": "platform"
+    },
+    "910GPCKHMRY": {
+      "windrush": "no"
+    },
+    "910GPENEW": {
+      "windrush": "platform"
+    },
+    "910GQPRK": {
+      "lioness": "no"
+    },
+    "910GRCTRYRD": {
+      "weaver": "no"
+    },
+    "910GRDNGSTN": {
+      "elizabeth": "platform"
+    },
+    "910GRICHMND": {
+      "mildmay": "platform"
+    },
+    "910GROMFORD": {
+      "elizabeth": "platform",
+      "liberty": "platform"
+    },
+    "910GRTHERHI": {
+      "windrush": "no"
+    },
+    "910GSACTON": {
+      "mildmay": "platform"
+    },
+    "910GSBURY": {
+      "weaver": "no"
+    },
+    "910GSEVNSIS": {
+      "weaver": "no"
+    },
+    "910GSHADWEL": {
+      "windrush": "no"
+    },
+    "910GSHENFLD": {
+      "elizabeth": "platform"
+    },
+    "910GSHMPSTD": {
+      "lioness": "no"
+    },
+    "910GSHPDSB": {
+      "mildmay": "platform"
+    },
+    "910GSHRDHST": {
+      "windrush": "train"
+    },
+    "910GSIVRST": {
+      "weaver": "no"
+    },
+    "910GSKENTON": {
+      "lioness": "no"
+    },
+    "910GSLOUGH": {
+      "elizabeth": "platform"
+    },
+    "910GSTFD": {
+      "elizabeth": "platform",
+      "mildmay": "platform"
+    },
+    "910GSTHALL": {
+      "elizabeth": "platform"
+    },
+    "910GSTJMSST": {
+      "weaver": "no"
+    },
+    "910GSTKNWNG": {
+      "weaver": "no"
+    },
+    "910GSTMFDHL": {
+      "weaver": "no"
+    },
+    "910GSTNBGPK": {
+      "lioness": "no"
+    },
+    "910GSTOTNHM": {
+      "suffragette": "platform"
+    },
+    "910GSURREYQ": {
+      "windrush": "train"
+    },
+    "910GSVNKNGS": {
+      "elizabeth": "platform"
+    },
+    "910GSYDENHM": {
+      "windrush": "platform"
+    },
+    "910GTAPLOW": {
+      "elizabeth": "platform"
+    },
+    "910GTHBLDSG": {
+      "weaver": "no"
+    },
+    "910GTOTCTRD": {
+      "elizabeth": "train"
+    },
+    "910GTURKYST": {
+      "weaver": "no"
+    },
+    "910GTWYFORD": {
+      "elizabeth": "platform"
+    },
+    "910GUPMNSTR": {
+      "liberty": "no"
+    },
+    "910GUPRHLWY": {
+      "suffragette": "platform"
+    },
+    "910GWAPPING": {
+      "windrush": "no"
+    },
+    "910GWATFDHS": {
+      "lioness": "no"
+    },
+    "910GWATFJDC": {
+      "lioness": "platform"
+    },
+    "910GWBRMPTN": {
+      "mildmay": "platform"
+    },
+    "910GWCHAPEL": {
+      "windrush": "train"
+    },
+    "910GWCHAPXR": {
+      "elizabeth": "train"
+    },
+    "910GWCROYDN": {
+      "windrush": "platform"
+    },
+    "910GWDGRNPK": {
+      "suffragette": "no"
+    },
+    "910GWDRYTON": {
+      "elizabeth": "platform"
+    },
+    "910GWDST": {
+      "weaver": "no"
+    },
+    "910GWEALING": {
+      "elizabeth": "platform"
+    },
+    "910GWHHRTLA": {
+      "weaver": "platform"
+    },
+    "910GWHMDSTD": {
+      "mildmay": "platform"
+    },
+    "910GWLSDJHL": {
+      "lioness": "platform",
+      "mildmay": "platform"
+    },
+    "910GWLTHQRD": {
+      "suffragette": "platform"
+    },
+    "910GWLTWCEN": {
+      "weaver": "platform"
+    },
+    "910GWMBY": {
+      "lioness": "platform"
+    },
+    "910GWNDSWRD": {
+      "windrush": "no"
+    },
+    "910GWNSTDPK": {
+      "suffragette": "no"
+    },
+    "910GWOLWXR": {
+      "elizabeth": "train"
+    },
+    "940GZZBPSUST": {
+      "northern": "train"
+    },
+    "940GZZCRADD": {
+      "tram": "train"
+    },
+    "940GZZCRADV": {
+      "tram": "train"
+    },
+    "940GZZCRAMP": {
+      "tram": "train"
+    },
+    "940GZZCRARA": {
+      "tram": "train"
+    },
+    "940GZZCRAVE": {
+      "tram": "train"
+    },
+    "940GZZCRBED": {
+      "tram": "train"
+    },
+    "940GZZCRBEK": {
+      "tram": "train"
+    },
+    "940GZZCRBGV": {
+      "tram": "train"
+    },
+    "940GZZCRBIR": {
+      "tram": "train"
+    },
+    "940GZZCRBLA": {
+      "tram": "train"
+    },
+    "940GZZCRBRD": {
+      "tram": "train"
+    },
+    "940GZZCRCEN": {
+      "tram": "train"
+    },
+    "940GZZCRCHR": {
+      "tram": "train"
+    },
+    "940GZZCRCOO": {
+      "tram": "train"
+    },
+    "940GZZCRCTR": {
+      "tram": "train"
+    },
+    "940GZZCRDDR": {
+      "tram": "train"
+    },
+    "940GZZCRECR": {
+      "tram": "train"
+    },
+    "940GZZCRELM": {
+      "tram": "train"
+    },
+    "940GZZCRFLD": {
+      "tram": "train"
+    },
+    "940GZZCRGRA": {
+      "tram": "train"
+    },
+    "940GZZCRHAR": {
+      "tram": "train"
+    },
+    "940GZZCRKGH": {
+      "tram": "train"
+    },
+    "940GZZCRLEB": {
+      "tram": "train"
+    },
+    "940GZZCRLOY": {
+      "tram": "train"
+    },
+    "940GZZCRMCH": {
+      "tram": "train"
+    },
+    "940GZZCRMDN": {
+      "tram": "train"
+    },
+    "940GZZCRMJT": {
+      "tram": "train"
+    },
+    "940GZZCRMTP": {
+      "tram": "train"
+    },
+    "940GZZCRNWA": {
+      "tram": "train"
+    },
+    "940GZZCRPHI": {
+      "tram": "train"
+    },
+    "940GZZCRRVC": {
+      "tram": "train"
+    },
+    "940GZZCRSAN": {
+      "tram": "train"
+    },
+    "940GZZCRTPA": {
+      "tram": "train"
+    },
+    "940GZZCRWAD": {
+      "tram": "train"
+    },
+    "940GZZCRWAN": {
+      "tram": "train"
+    },
+    "940GZZCRWCR": {
+      "tram": "train"
+    },
+    "940GZZCRWEL": {
+      "tram": "train"
+    },
+    "940GZZCRWMB": {
+      "tram": "train"
+    },
+    "940GZZCRWOD": {
+      "tram": "train"
+    },
+    "940GZZDLABR": {
+      "dlr": "train"
+    },
+    "940GZZDLALL": {
+      "dlr": "train"
+    },
+    "940GZZDLBEC": {
+      "dlr": "train"
+    },
+    "940GZZDLBLA": {
+      "dlr": "train"
+    },
+    "940GZZDLBNK": {
+      "dlr": "train"
+    },
+    "940GZZDLBOW": {
+      "dlr": "train"
+    },
+    "940GZZDLBPK": {
+      "dlr": "train"
+    },
+    "940GZZDLCAN": {
+      "dlr": "train"
+    },
+    "940GZZDLCGT": {
+      "dlr": "train"
+    },
+    "940GZZDLCLA": {
+      "dlr": "train"
+    },
+    "940GZZDLCUS": {
+      "dlr": "train"
+    },
+    "940GZZDLCUT": {
+      "dlr": "train"
+    },
+    "940GZZDLCYP": {
+      "dlr": "train"
+    },
+    "940GZZDLDEP": {
+      "dlr": "train"
+    },
+    "940GZZDLDEV": {
+      "dlr": "train"
+    },
+    "940GZZDLEIN": {
+      "dlr": "train"
+    },
+    "940GZZDLELV": {
+      "dlr": "train"
+    },
+    "940GZZDLGAL": {
+      "dlr": "train"
+    },
+    "940GZZDLGRE": {
+      "dlr": "train"
+    },
+    "940GZZDLHEQ": {
+      "dlr": "train"
+    },
+    "940GZZDLISL": {
+      "dlr": "train"
+    },
+    "940GZZDLKGV": {
+      "dlr": "train"
+    },
+    "940GZZDLLCA": {
+      "dlr": "train"
+    },
+    "940GZZDLLDP": {
+      "dlr": "train"
+    },
+    "940GZZDLLEW": {
+      "dlr": "train"
+    },
+    "940GZZDLLIM": {
+      "dlr": "train"
+    },
+    "940GZZDLMUD": {
+      "dlr": "train"
+    },
+    "940GZZDLPDK": {
+      "dlr": "train"
+    },
+    "940GZZDLPOP": {
+      "dlr": "train"
+    },
+    "940GZZDLPRE": {
+      "dlr": "train"
+    },
+    "940GZZDLPUD": {
+      "dlr": "train"
+    },
+    "940GZZDLRAL": {
+      "dlr": "train"
+    },
+    "940GZZDLRVC": {
+      "dlr": "train"
+    },
+    "940GZZDLSHA": {
+      "dlr": "train"
+    },
+    "940GZZDLSHS": {
+      "dlr": "train"
+    },
+    "940GZZDLSIT": {
+      "dlr": "train"
+    },
+    "940GZZDLSOQ": {
+      "dlr": "train"
+    },
+    "940GZZDLSTD": {
+      "dlr": "train"
+    },
+    "940GZZDLSTL": {
+      "dlr": "train"
+    },
+    "940GZZDLTWG": {
+      "dlr": "train"
+    },
+    "940GZZDLWFE": {
+      "dlr": "train"
+    },
+    "940GZZDLWHM": {
+      "dlr": "train"
+    },
+    "940GZZDLWIQ": {
+      "dlr": "train"
+    },
+    "940GZZDLWLA": {
+      "dlr": "train"
+    },
+    "940GZZDLWSV": {
+      "dlr": "train"
+    },
+    "940GZZLUACT": {
+      "district": "platform",
+      "piccadilly": "platform"
+    },
+    "940GZZLUACY": {
+      "northern": "no"
+    },
+    "940GZZLUADE": {
+      "district": "no",
+      "hammersmith-city": "no"
+    },
+    "940GZZLUAGL": {
+      "northern": "no"
+    },
+    "940GZZLUALD": {
+      "circle": "no",
+      "metropolitan": "no"
+    },
+    "940GZZLUALP": {
+      "piccadilly": "no"
+    },
+    "940GZZLUAMS": {
+      "metropolitan": "train"
+    },
+    "940GZZLUASG": {
+      "piccadilly": "no"
+    },
+    "940GZZLUASL": {
+      "piccadilly": "no"
+    },
+    "940GZZLUBBB": {
+      "district": "platform",
+      "hammersmith-city": "platform"
+    },
+    "940GZZLUBBN": {
+      "circle": "no",
+      "hammersmith-city": "no",
+      "metropolitan": "no"
+    },
+    "940GZZLUBDS": {
+      "piccadilly": "no"
+    },
+    "940GZZLUBEC": {
+      "district": "no"
+    },
+    "940GZZLUBKE": {
+      "central": "platform"
+    },
+    "940GZZLUBKF": {
+      "circle": "train",
+      "district": "train"
+    },
+    "940GZZLUBKG": {
+      "district": "train",
+      "hammersmith-city": "train"
+    },
+    "940GZZLUBKH": {
+      "central": "platform"
+    },
+    "940GZZLUBLG": {
+      "central": "no"
+    },
+    "940GZZLUBLM": {
+      "northern": "no"
+    },
+    "940GZZLUBLR": {
+      "victoria": "no"
+    },
+    "940GZZLUBMY": {
+      "jubilee": "train"
+    },
+    "940GZZLUBND": {
+      "central": "platform",
+      "jubilee": "train"
+    },
+    "940GZZLUBNK": {
+      "central": "no",
+      "northern": "train",
+      "waterloo-city": "platform"
+    },
+    "940GZZLUBOR": {
+      "northern": "train"
+    },
+    "940GZZLUBOS": {
+      "piccadilly": "no"
+    },
+    "940GZZLUBSC": {
+      "district": "no",
+      "piccadilly": "no"
+    },
+    "940GZZLUBST": {
+      "bakerloo": "no",
+      "circle": "no",
+      "hammersmith-city": "no",
+      "jubilee": "no",
+      "metropolitan": "no"
+    },
+    "940GZZLUBTK": {
+      "northern": "no"
+    },
+    "940GZZLUBTX": {
+      "northern": "no"
+    },
+    "940GZZLUBWR": {
+      "district": "no",
+      "hammersmith-city": "no"
+    },
+    "940GZZLUBWT": {
+      "circle": "no",
+      "district": "no"
+    },
+    "940GZZLUBXN": {
+      "victoria": "train"
+    },
+    "940GZZLUBZP": {
+      "northern": "no"
+    },
+    "940GZZLUCAL": {
+      "metropolitan": "train"
+    },
+    "940GZZLUCAR": {
+      "piccadilly": "train"
+    },
+    "940GZZLUCFM": {
+      "northern": "no"
+    },
+    "940GZZLUCGN": {
+      "piccadilly": "no"
+    },
+    "940GZZLUCGT": {
+      "jubilee": "train"
+    },
+    "940GZZLUCHL": {
+      "central": "no"
+    },
+    "940GZZLUCHX": {
+      "bakerloo": "no",
+      "northern": "no"
+    },
+    "940GZZLUCKS": {
+      "piccadilly": "platform"
+    },
+    "940GZZLUCND": {
+      "northern": "train"
+    },
+    "940GZZLUCPC": {
+      "northern": "no"
+    },
+    "940GZZLUCPK": {
+      "jubilee": "no"
+    },
+    "940GZZLUCPN": {
+      "northern": "no"
+    },
+    "940GZZLUCPS": {
+      "northern": "no"
+    },
+    "940GZZLUCSD": {
+      "northern": "no"
+    },
+    "940GZZLUCSM": {
+      "metropolitan": "platform"
+    },
+    "940GZZLUCST": {
+      "circle": "platform",
+      "district": "platform"
+    },
+    "940GZZLUCTN": {
+      "northern": "no"
+    },
+    "940GZZLUCWL": {
+      "central": "no"
+    },
+    "940GZZLUCWP": {
+      "district": "no"
+    },
+    "940GZZLUCWR": {
+      "jubilee": "train"
+    },
+    "940GZZLUCXY": {
+      "metropolitan": "no"
+    },
+    "940GZZLUCYD": {
+      "metropolitan": "train"
+    },
+    "940GZZLUCYF": {
+      "jubilee": "train"
+    },
+    "940GZZLUDBN": {
+      "central": "platform"
+    },
+    "940GZZLUDGE": {
+      "district": "no"
+    },
+    "940GZZLUDGY": {
+      "district": "train"
+    },
+    "940GZZLUDOH": {
+      "jubilee": "no"
+    },
+    "940GZZLUEAC": {
+      "bakerloo": "no",
+      "northern": "train"
+    },
+    "940GZZLUEAE": {
+      "metropolitan": "no",
+      "piccadilly": "no"
+    },
+    "940GZZLUEAN": {
+      "central": "no"
+    },
+    "940GZZLUEBY": {
+      "central": "platform",
+      "district": "train"
+    },
+    "940GZZLUECM": {
+      "district": "no",
+      "piccadilly": "no"
+    },
+    "940GZZLUECT": {
+      "district": "train",
+      "piccadilly": "train"
+    },
+    "940GZZLUEFY": {
+      "northern": "no"
+    },
+    "940GZZLUEGW": {
+      "northern": "train"
+    },
+    "940GZZLUEHM": {
+      "district": "train",
+      "hammersmith-city": "train"
+    },
+    "940GZZLUEMB": {
+      "bakerloo": "no",
+      "circle": "no",
+      "district": "no",
+      "northern": "no"
+    },
+    "940GZZLUEPG": {
+      "central": "platform"
+    },
+    "940GZZLUEPK": {
+      "district": "train"
+    },
+    "940GZZLUEPY": {
+      "district": "no"
+    },
+    "940GZZLUERB": {
+      "bakerloo": "no"
+    },
+    "940GZZLUERC": {
+      "circle": "no",
+      "district": "no",
+      "hammersmith-city": "no"
+    },
+    "940GZZLUESQ": {
+      "circle": "train",
+      "hammersmith-city": "train",
+      "metropolitan": "train"
+    },
+    "940GZZLUEUS": {
+      "northern": "no",
+      "victoria": "no"
+    },
+    "940GZZLUFBY": {
+      "district": "platform"
+    },
+    "940GZZLUFCN": {
+      "circle": "platform",
+      "hammersmith-city": "platform",
+      "metropolitan": "platform"
+    },
+    "940GZZLUFLP": {
+      "central": "no"
+    },
+    "940GZZLUFPK": {
+      "piccadilly": "train",
+      "victoria": "train"
+    },
+    "940GZZLUFYC": {
+      "northern": "train"
+    },
+    "940GZZLUFYR": {
+      "jubilee": "no",
+      "metropolitan": "no"
+    },
+    "940GZZLUGBY": {
+      "district": "no"
+    },
+    "940GZZLUGDG": {
+      "northern": "no"
+    },
+    "940GZZLUGFD": {
+      "central": "platform"
+    },
+    "940GZZLUGGH": {
+      "central": "no"
+    },
+    "940GZZLUGGN": {
+      "northern": "platform"
+    },
+    "940GZZLUGHK": {
+      "circle": "no",
+      "hammersmith-city": "no"
+    },
+    "940GZZLUGPK": {
+      "jubilee": "train",
+      "piccadilly": "train",
+      "victoria": "train"
+    },
+    "940GZZLUGPS": {
+      "circle": "no",
+      "hammersmith-city": "no",
+      "metropolitan": "no"
+    },
+    "940GZZLUGTH": {
+      "central": "no"
+    },
+    "940GZZLUGTR": {
+      "circle": "no",
+      "district": "no",
+      "piccadilly": "no"
+    },
+    "940GZZLUHAI": {
+      "victoria": "no"
+    },
+    "940GZZLUHAW": {
+      "bakerloo": "platform"
+    },
+    "940GZZLUHBN": {
+      "central": "no",
+      "piccadilly": "no"
+    },
+    "940GZZLUHBT": {
+      "northern": "train"
+    },
+    "940GZZLUHCH": {
+      "district": "no"
+    },
+    "940GZZLUHCL": {
+      "northern": "train"
+    },
+    "940GZZLUHGD": {
+      "metropolitan": "platform",
+      "piccadilly": "platform"
+    },
+    "940GZZLUHGR": {
+      "central": "no"
+    },
+    "940GZZLUHGT": {
+      "northern": "no"
+    },
+    "940GZZLUHLT": {
+      "central": "platform"
+    },
+    "940GZZLUHNX": {
+      "piccadilly": "no"
+    },
+    "940GZZLUHOH": {
+      "metropolitan": "train"
+    },
+    "940GZZLUHPC": {
+      "piccadilly": "no"
+    },
+    "940GZZLUHPK": {
+      "central": "no"
+    },
+    "940GZZLUHR4": {
+      "piccadilly": "train"
+    },
+    "940GZZLUHR5": {
+      "piccadilly": "platform"
+    },
+    "940GZZLUHRC": {
+      "piccadilly": "train"
+    },
+    "940GZZLUHSC": {
+      "circle": "train",
+      "hammersmith-city": "train"
+    },
+    "940GZZLUHSD": {
+      "district": "train",
+      "piccadilly": "train"
+    },
+    "940GZZLUHSK": {
+      "circle": "no",
+      "district": "no"
+    },
+    "940GZZLUHSN": {
+      "bakerloo": "no"
+    },
+    "940GZZLUHTD": {
+      "northern": "no"
+    },
+    "940GZZLUHWC": {
+      "piccadilly": "no"
+    },
+    "940GZZLUHWE": {
+      "piccadilly": "platform"
+    },
+    "940GZZLUHWT": {
+      "piccadilly": "train"
+    },
+    "940GZZLUHWY": {
+      "piccadilly": "no"
+    },
+    "940GZZLUICK": {
+      "metropolitan": "platform",
+      "piccadilly": "platform"
+    },
+    "940GZZLUKBN": {
+      "jubilee": "platform"
+    },
+    "940GZZLUKBY": {
+      "jubilee": "train"
+    },
+    "940GZZLUKEN": {
+      "bakerloo": "no"
+    },
+    "940GZZLUKNB": {
+      "piccadilly": "platform"
+    },
+    "940GZZLUKNG": {
+      "northern": "no"
+    },
+    "940GZZLUKOY": {
+      "district": "platform"
+    },
+    "940GZZLUKPK": {
+      "bakerloo": "no"
+    },
+    "940GZZLUKSH": {
+      "northern": "no"
+    },
+    "940GZZLUKSL": {
+      "bakerloo": "no"
+    },
+    "940GZZLUKSX": {
+      "circle": "train",
+      "hammersmith-city": "train",
+      "metropolitan": "train",
+      "northern": "train",
+      "piccadilly": "train",
+      "victoria": "train"
+    },
+    "940GZZLUKWG": {
+      "district": "platform"
+    },
+    "940GZZLULAD": {
+      "circle": "no",
+      "hammersmith-city": "no"
+    },
+    "940GZZLULBN": {
+      "bakerloo": "no"
+    },
+    "940GZZLULGN": {
+      "central": "no"
+    },
+    "940GZZLULGT": {
+      "central": "no"
+    },
+    "940GZZLULNB": {
+      "jubilee": "train",
+      "northern": "train"
+    },
+    "940GZZLULRD": {
+      "circle": "no",
+      "hammersmith-city": "no"
+    },
+    "940GZZLULSQ": {
+      "northern": "no",
+      "piccadilly": "no"
+    },
+    "940GZZLULVT": {
+      "central": "no",
+      "circle": "train",
+      "hammersmith-city": "train",
+      "metropolitan": "train"
+    },
+    "940GZZLULYN": {
+      "central": "no"
+    },
+    "940GZZLULYS": {
+      "central": "no"
+    },
+    "940GZZLUMBA": {
+      "central": "no"
+    },
+    "940GZZLUMDN": {
+      "northern": "train"
+    },
+    "940GZZLUMED": {
+      "central": "no",
+      "district": "no",
+      "hammersmith-city": "no"
+    },
+    "940GZZLUMGT": {
+      "circle": "train",
+      "hammersmith-city": "train",
+      "metropolitan": "train",
+      "northern": "platform"
+    },
+    "940GZZLUMHL": {
+      "northern": "platform"
+    },
+    "940GZZLUMMT": {
+      "circle": "no",
+      "district": "no"
+    },
+    "940GZZLUMPK": {
+      "metropolitan": "no"
+    },
+    "940GZZLUMRH": {
+      "piccadilly": "no"
+    },
+    "940GZZLUMSH": {
+      "circle": "no",
+      "district": "no"
+    },
+    "940GZZLUMTC": {
+      "northern": "no"
+    },
+    "940GZZLUMVL": {
+      "bakerloo": "no"
+    },
+    "940GZZLUMYB": {
+      "bakerloo": "no"
+    },
+    "940GZZLUNAN": {
+      "central": "no"
+    },
+    "940GZZLUNBP": {
+      "central": "platform"
+    },
+    "940GZZLUNDN": {
+      "jubilee": "no"
+    },
+    "940GZZLUNEN": {
+      "piccadilly": "no"
+    },
+    "940GZZLUNFD": {
+      "piccadilly": "no"
+    },
+    "940GZZLUNGW": {
+      "jubilee": "train"
+    },
+    "940GZZLUNHA": {
+      "metropolitan": "no"
+    },
+    "940GZZLUNHG": {
+      "central": "no",
+      "circle": "no",
+      "district": "no"
+    },
+    "940GZZLUNHT": {
+      "central": "platform"
+    },
+    "940GZZLUNKP": {
+      "metropolitan": "platform"
+    },
+    "940GZZLUNOW": {
+      "metropolitan": "no"
+    },
+    "940GZZLUNWH": {
+      "metropolitan": "no"
+    },
+    "940GZZLUNWY": {
+      "bakerloo": "no"
+    },
+    "940GZZLUOAK": {
+      "piccadilly": "train"
+    },
+    "940GZZLUODS": {
+      "northern": "no"
+    },
+    "940GZZLUOSY": {
+      "piccadilly": "platform"
+    },
+    "940GZZLUOVL": {
+      "northern": "no"
+    },
+    "940GZZLUOXC": {
+      "bakerloo": "no",
+      "central": "no",
+      "victoria": "no"
+    },
+    "940GZZLUPAC": {
+      "bakerloo": "platform",
+      "circle": "train",
+      "district": "train"
+    },
+    "940GZZLUPAH": {
+      "circle": "train",
+      "hammersmith-city": "train"
+    },
+    "940GZZLUPCC": {
+      "bakerloo": "no",
+      "piccadilly": "no"
+    },
+    "940GZZLUPCO": {
+      "victoria": "no"
+    },
+    "940GZZLUPKR": {
+      "piccadilly": "no"
+    },
+    "940GZZLUPLW": {
+      "district": "no",
+      "hammersmith-city": "no"
+    },
+    "940GZZLUPNR": {
+      "metropolitan": "train"
+    },
+    "940GZZLUPRD": {
+      "metropolitan": "no"
+    },
+    "940GZZLUPSG": {
+      "district": "no"
+    },
+    "940GZZLUPVL": {
+      "central": "no"
+    },
+    "940GZZLUPYB": {
+      "district": "no"
+    },
+    "940GZZLUQBY": {
+      "jubilee": "no"
+    },
+    "940GZZLUQPS": {
+      "bakerloo": "no"
+    },
+    "940GZZLUQWY": {
+      "central": "no"
+    },
+    "940GZZLURBG": {
+      "central": "no"
+    },
+    "940GZZLURGP": {
+      "bakerloo": "no"
+    },
+    "940GZZLURKW": {
+      "metropolitan": "platform"
+    },
+    "940GZZLURMD": {
+      "district": "platform"
+    },
+    "940GZZLURSG": {
+      "central": "no"
+    },
+    "940GZZLURSM": {
+      "metropolitan": "no",
+      "piccadilly": "no"
+    },
+    "940GZZLURSP": {
+      "metropolitan": "platform",
+      "piccadilly": "platform"
+    },
+    "940GZZLURSQ": {
+      "piccadilly": "no"
+    },
+    "940GZZLURVP": {
+      "district": "no"
+    },
+    "940GZZLURVY": {
+      "central": "platform"
+    },
+    "940GZZLURYL": {
+      "metropolitan": "no",
+      "piccadilly": "no"
+    },
+    "940GZZLURYO": {
+      "circle": "no",
+      "hammersmith-city": "no"
+    },
+    "940GZZLUSBC": {
+      "central": "no"
+    },
+    "940GZZLUSBM": {
+      "circle": "no",
+      "hammersmith-city": "no"
+    },
+    "940GZZLUSEA": {
+      "piccadilly": "no"
+    },
+    "940GZZLUSFB": {
+      "district": "no"
+    },
+    "940GZZLUSFS": {
+      "district": "train"
+    },
+    "940GZZLUSGN": {
+      "district": "no",
+      "hammersmith-city": "no"
+    },
+    "940GZZLUSGP": {
+      "bakerloo": "no"
+    },
+    "940GZZLUSGT": {
+      "piccadilly": "no"
+    },
+    "940GZZLUSHH": {
+      "piccadilly": "no"
+    },
+    "940GZZLUSJP": {
+      "circle": "no",
+      "district": "no"
+    },
+    "940GZZLUSJW": {
+      "jubilee": "no"
+    },
+    "940GZZLUSKS": {
+      "circle": "no",
+      "district": "no",
+      "piccadilly": "no"
+    },
+    "940GZZLUSKT": {
+      "bakerloo": "no"
+    },
+    "940GZZLUSKW": {
+      "northern": "no",
+      "victoria": "no"
+    },
+    "940GZZLUSNB": {
+      "central": "no"
+    },
+    "940GZZLUSPU": {
+      "central": "no"
+    },
+    "940GZZLUSRP": {
+      "central": "no"
+    },
+    "940GZZLUSSQ": {
+      "circle": "no",
+      "district": "no"
+    },
+    "940GZZLUSTD": {
+      "central": "platform",
+      "jubilee": "train"
+    },
+    "940GZZLUSTM": {
+      "jubilee": "train"
+    },
+    "940GZZLUSUH": {
+      "piccadilly": "platform"
+    },
+    "940GZZLUSUT": {
+      "piccadilly": "train"
+    },
+    "940GZZLUSVS": {
+      "victoria": "no"
+    },
+    "940GZZLUSWC": {
+      "jubilee": "no"
+    },
+    "940GZZLUSWF": {
+      "central": "platform"
+    },
+    "940GZZLUSWK": {
+      "jubilee": "train"
+    },
+    "940GZZLUSWN": {
+      "northern": "no"
+    },
+    "940GZZLUTAW": {
+      "northern": "no"
+    },
+    "940GZZLUTBC": {
+      "northern": "no"
+    },
+    "940GZZLUTBY": {
+      "northern": "no"
+    },
+    "940GZZLUTCR": {
+      "central": "platform",
+      "northern": "train"
+    },
+    "940GZZLUTFP": {
+      "northern": "no"
+    },
+    "940GZZLUTHB": {
+      "central": "platform"
+    },
+    "940GZZLUTMH": {
+      "victoria": "train"
+    },
+    "940GZZLUTMP": {
+      "circle": "no",
+      "district": "no"
+    },
+    "940GZZLUTNG": {
+      "district": "no",
+      "piccadilly": "no"
+    },
+    "940GZZLUTPN": {
+      "piccadilly": "no"
+    },
+    "940GZZLUTWH": {
+      "circle": "platform",
+      "district": "platform"
+    },
+    "940GZZLUUPB": {
+      "district": "no"
+    },
+    "940GZZLUUPK": {
+      "district": "no",
+      "hammersmith-city": "no"
+    },
+    "940GZZLUUPM": {
+      "district": "platform"
+    },
+    "940GZZLUUPY": {
+      "district": "train"
+    },
+    "940GZZLUUXB": {
+      "metropolitan": "platform",
+      "piccadilly": "platform"
+    },
+    "940GZZLUVIC": {
+      "circle": "platform",
+      "district": "platform",
+      "victoria": "train"
+    },
+    "940GZZLUVXL": {
+      "victoria": "train"
+    },
+    "940GZZLUWAF": {
+      "metropolitan": "no"
+    },
+    "940GZZLUWBN": {
+      "district": "platform"
+    },
+    "940GZZLUWCY": {
+      "central": "no"
+    },
+    "940GZZLUWFN": {
+      "northern": "train"
+    },
+    "940GZZLUWHM": {
+      "district": "train",
+      "hammersmith-city": "train",
+      "jubilee": "train"
+    },
+    "940GZZLUWHP": {
+      "jubilee": "no"
+    },
+    "940GZZLUWHW": {
+      "metropolitan": "no"
+    },
+    "940GZZLUWIG": {
+      "jubilee": "no",
+      "metropolitan": "no"
+    },
+    "940GZZLUWIM": {
+      "district": "train"
+    },
+    "940GZZLUWIP": {
+      "district": "platform"
+    },
+    "940GZZLUWJN": {
+      "bakerloo": "platform"
+    },
+    "940GZZLUWKA": {
+      "bakerloo": "no"
+    },
+    "940GZZLUWKN": {
+      "district": "no"
+    },
+    "940GZZLUWLA": {
+      "circle": "platform",
+      "hammersmith-city": "platform"
+    },
+    "940GZZLUWLO": {
+      "bakerloo": "no",
+      "jubilee": "train",
+      "northern": "no",
+      "waterloo-city": "no"
+    },
+    "940GZZLUWOF": {
+      "central": "platform"
+    },
+    "940GZZLUWOG": {
+      "piccadilly": "no"
+    },
+    "940GZZLUWOP": {
+      "northern": "train"
+    },
+    "940GZZLUWPL": {
+      "district": "train",
+      "hammersmith-city": "train"
+    },
+    "940GZZLUWRP": {
+      "central": "no"
+    },
+    "940GZZLUWRR": {
+      "northern": "no",
+      "victoria": "no"
+    },
+    "940GZZLUWSD": {
+      "central": "no"
+    },
+    "940GZZLUWSM": {
+      "circle": "platform",
+      "district": "platform",
+      "jubilee": "train"
+    },
+    "940GZZLUWSP": {
+      "circle": "no",
+      "hammersmith-city": "no"
+    },
+    "940GZZLUWTA": {
+      "central": "no"
+    },
+    "940GZZLUWWL": {
+      "victoria": "no"
+    },
+    "940GZZLUWYC": {
+      "bakerloo": "platform"
+    },
+    "940GZZLUWYP": {
+      "jubilee": "train",
+      "metropolitan": "train"
+    },
+    "940GZZNEUGST": {
+      "northern": "train"
+    }
+  },
+  "topologyBaseline": {
+    "910GABWDXR": {
+      "elizabeth": "platform"
+    },
+    "910GACTNCTL": {
+      "mildmay": "platform"
+    },
+    "910GACTONML": {
+      "elizabeth": "platform"
+    },
+    "910GANERLEY": {
+      "windrush": "platform"
+    },
+    "910GBARKING": {
+      "suffragette": "platform"
+    },
+    "910GBARKRIV": {
+      "suffragette": "train"
+    },
+    "910GBHILLPK": {
+      "weaver": "platform"
+    },
+    "910GBLCHSRD": {
+      "suffragette": "platform"
+    },
+    "910GBNHAM": {
+      "elizabeth": "platform"
+    },
+    "910GBONDST": {
+      "elizabeth": "train"
+    },
+    "910GBRBY": {
+      "mildmay": "no"
+    },
+    "910GBRBYPK": {
+      "mildmay": "no"
+    },
+    "910GBROCKLY": {
+      "windrush": "platform"
+    },
+    "910GBRTWOOD": {
+      "elizabeth": "platform"
+    },
+    "910GBRUCGRV": {
+      "weaver": "no"
+    },
+    "910GCANWHRF": {
+      "elizabeth": "train"
+    },
+    "910GCHDWLHT": {
+      "elizabeth": "platform"
+    },
+    "910GCHESHNT": {
+      "weaver": "platform"
+    },
+    "910GCHINGFD": {
+      "weaver": "platform"
+    },
+    "910GCLAPTON": {
+      "weaver": "no"
+    },
+    "910GCLDNNRB": {
+      "mildmay": "platform"
+    },
+    "910GCLPHHS": {
+      "windrush": "no"
+    },
+    "910GCLPHMJ1": {
+      "mildmay": "platform",
+      "windrush": "platform"
+    },
+    "910GCMDNRD": {
+      "mildmay": "platform"
+    },
+    "910GCNDAW": {
+      "windrush": "platform"
+    },
+    "910GCNNB": {
+      "mildmay": "platform",
+      "windrush": "train"
+    },
+    "910GCROUCHH": {
+      "suffragette": "no"
+    },
+    "910GCRPNDPK": {
+      "lioness": "platform"
+    },
+    "910GCRYSTLP": {
+      "windrush": "platform"
+    },
+    "910GCSEAH": {
+      "mildmay": "platform"
+    },
+    "910GCUSTMHS": {
+      "elizabeth": "train"
+    },
+    "910GDALS": {
+      "windrush": "train"
+    },
+    "910GDALSKLD": {
+      "mildmay": "no"
+    },
+    "910GDENMRKH": {
+      "windrush": "platform"
+    },
+    "910GEALINGB": {
+      "elizabeth": "platform"
+    },
+    "910GEDMNGRN": {
+      "weaver": "platform"
+    },
+    "910GEMRSPKH": {
+      "liberty": "platform"
+    },
+    "910GENFLDTN": {
+      "weaver": "platform"
+    },
+    "910GEUSTON": {
+      "lioness": "platform"
+    },
+    "910GFNCHLYR": {
+      "mildmay": "no"
+    },
+    "910GFORESTH": {
+      "windrush": "platform"
+    },
+    "910GFRNDXR": {
+      "elizabeth": "train"
+    },
+    "910GFRSTGT": {
+      "elizabeth": "platform"
+    },
+    "910GGIDEAPK": {
+      "elizabeth": "platform"
+    },
+    "910GGNRSBRY": {
+      "mildmay": "no"
+    },
+    "910GGODMAYS": {
+      "elizabeth": "platform"
+    },
+    "910GGOSPLOK": {
+      "mildmay": "platform",
+      "suffragette": "platform"
+    },
+    "910GHACKNYC": {
+      "mildmay": "platform"
+    },
+    "910GHACKNYW": {
+      "mildmay": "platform"
+    },
+    "910GHAGGERS": {
+      "windrush": "train"
+    },
+    "910GHAKNYNM": {
+      "weaver": "no"
+    },
+    "910GHANWELL": {
+      "elizabeth": "platform"
+    },
+    "910GHARLSDN": {
+      "lioness": "no"
+    },
+    "910GHAYESAH": {
+      "elizabeth": "platform"
+    },
+    "910GHEDSTNL": {
+      "lioness": "platform"
+    },
+    "910GHGHI": {
+      "mildmay": "platform",
+      "windrush": "platform"
+    },
+    "910GHGHMSPK": {
+      "weaver": "platform"
+    },
+    "910GHMPSTDH": {
+      "mildmay": "platform"
+    },
+    "910GHOMRTON": {
+      "mildmay": "platform"
+    },
+    "910GHONROPK": {
+      "windrush": "platform"
+    },
+    "910GHOXTON": {
+      "windrush": "train"
+    },
+    "910GHRGYGL": {
+      "suffragette": "platform"
+    },
+    "910GHRLDWOD": {
+      "elizabeth": "platform"
+    },
+    "910GHROW": {
+      "lioness": "platform"
+    },
+    "910GHTCHEND": {
+      "lioness": "platform"
+    },
+    "910GHTRWAPT": {
+      "elizabeth": "train"
+    },
+    "910GHTRWTM4": {
+      "elizabeth": "train"
+    },
+    "910GHTRWTM5": {
+      "elizabeth": "train"
+    },
+    "910GILFORD": {
+      "elizabeth": "platform"
+    },
+    "910GIVER": {
+      "elizabeth": "platform"
+    },
+    "910GKENOLYM": {
+      "mildmay": "platform"
+    },
+    "910GKENR": {
+      "mildmay": "platform"
+    },
+    "910GKENSLG": {
+      "lioness": "no"
+    },
+    "910GKEWGRDN": {
+      "mildmay": "platform"
+    },
+    "910GKLBRNHR": {
+      "lioness": "no"
+    },
+    "910GKNTSHTW": {
+      "mildmay": "no"
+    },
+    "910GKTON": {
+      "lioness": "no"
+    },
+    "910GLANGLEY": {
+      "elizabeth": "platform"
+    },
+    "910GLEYTNMR": {
+      "suffragette": "no"
+    },
+    "910GLIVST": {
+      "elizabeth": "platform",
+      "weaver": "platform"
+    },
+    "910GLIVSTLL": {
+      "elizabeth": "train"
+    },
+    "910GLONFLDS": {
+      "weaver": "no"
+    },
+    "910GLYTNSHR": {
+      "suffragette": "no"
+    },
+    "910GMANRPK": {
+      "elizabeth": "platform"
+    },
+    "910GMDNHEAD": {
+      "elizabeth": "platform"
+    },
+    "910GMRYLAND": {
+      "elizabeth": "platform"
+    },
+    "910GNEWXGTE": {
+      "windrush": "platform"
+    },
+    "910GNORWDJ": {
+      "windrush": "platform"
+    },
+    "910GNWEMBLY": {
+      "lioness": "no"
+    },
+    "910GPADTLL": {
+      "elizabeth": "train"
+    },
+    "910GPADTON": {
+      "elizabeth": "platform"
+    },
+    "910GPCKHMQD": {
+      "windrush": "platform"
+    },
+    "910GPCKHMRY": {
+      "windrush": "no"
+    },
+    "910GPENEW": {
+      "windrush": "platform"
+    },
+    "910GQPRK": {
+      "lioness": "no"
+    },
+    "910GRCTRYRD": {
+      "weaver": "no"
+    },
+    "910GRDNGSTN": {
+      "elizabeth": "platform"
+    },
+    "910GRICHMND": {
+      "mildmay": "platform"
+    },
+    "910GROMFORD": {
+      "elizabeth": "platform",
+      "liberty": "platform"
+    },
+    "910GRTHERHI": {
+      "windrush": "no"
+    },
+    "910GSACTON": {
+      "mildmay": "platform"
+    },
+    "910GSBURY": {
+      "weaver": "no"
+    },
+    "910GSEVNSIS": {
+      "weaver": "no"
+    },
+    "910GSHADWEL": {
+      "windrush": "no"
+    },
+    "910GSHENFLD": {
+      "elizabeth": "platform"
+    },
+    "910GSHMPSTD": {
+      "lioness": "no"
+    },
+    "910GSHPDSB": {
+      "mildmay": "platform"
+    },
+    "910GSHRDHST": {
+      "windrush": "train"
+    },
+    "910GSIVRST": {
+      "weaver": "no"
+    },
+    "910GSKENTON": {
+      "lioness": "no"
+    },
+    "910GSLOUGH": {
+      "elizabeth": "platform"
+    },
+    "910GSTFD": {
+      "elizabeth": "platform",
+      "mildmay": "platform"
+    },
+    "910GSTHALL": {
+      "elizabeth": "platform"
+    },
+    "910GSTJMSST": {
+      "weaver": "no"
+    },
+    "910GSTKNWNG": {
+      "weaver": "no"
+    },
+    "910GSTMFDHL": {
+      "weaver": "no"
+    },
+    "910GSTNBGPK": {
+      "lioness": "no"
+    },
+    "910GSTOTNHM": {
+      "suffragette": "platform"
+    },
+    "910GSURREYQ": {
+      "windrush": "train"
+    },
+    "910GSVNKNGS": {
+      "elizabeth": "platform"
+    },
+    "910GSYDENHM": {
+      "windrush": "platform"
+    },
+    "910GTAPLOW": {
+      "elizabeth": "platform"
+    },
+    "910GTHBLDSG": {
+      "weaver": "no"
+    },
+    "910GTOTCTRD": {
+      "elizabeth": "train"
+    },
+    "910GTURKYST": {
+      "weaver": "no"
+    },
+    "910GTWYFORD": {
+      "elizabeth": "platform"
+    },
+    "910GUPMNSTR": {
+      "liberty": "no"
+    },
+    "910GUPRHLWY": {
+      "suffragette": "platform"
+    },
+    "910GWAPPING": {
+      "windrush": "no"
+    },
+    "910GWATFDHS": {
+      "lioness": "no"
+    },
+    "910GWBRMPTN": {
+      "mildmay": "platform"
+    },
+    "910GWCHAPEL": {
+      "windrush": "train"
+    },
+    "910GWCHAPXR": {
+      "elizabeth": "train"
+    },
+    "910GWCROYDN": {
+      "windrush": "platform"
+    },
+    "910GWDGRNPK": {
+      "suffragette": "no"
+    },
+    "910GWDRYTON": {
+      "elizabeth": "platform"
+    },
+    "910GWDST": {
+      "weaver": "no"
+    },
+    "910GWEALING": {
+      "elizabeth": "platform"
+    },
+    "910GWHHRTLA": {
+      "weaver": "platform"
+    },
+    "910GWHMDSTD": {
+      "mildmay": "platform"
+    },
+    "910GWLSDJHL": {
+      "lioness": "platform",
+      "mildmay": "platform"
+    },
+    "910GWLTHQRD": {
+      "suffragette": "platform"
+    },
+    "910GWLTWCEN": {
+      "weaver": "platform"
+    },
+    "910GWMBY": {
+      "lioness": "platform"
+    },
+    "910GWNDSWRD": {
+      "windrush": "no"
+    },
+    "910GWNSTDPK": {
+      "suffragette": "no"
+    },
+    "910GWOLWXR": {
+      "elizabeth": "train"
+    },
+    "940GZZBPSUST": {
+      "northern": "platform"
+    },
+    "940GZZCRADD": {
+      "tram": "train"
+    },
+    "940GZZCRADV": {
+      "tram": "train"
+    },
+    "940GZZCRAMP": {
+      "tram": "train"
+    },
+    "940GZZCRARA": {
+      "tram": "train"
+    },
+    "940GZZCRAVE": {
+      "tram": "train"
+    },
+    "940GZZCRBED": {
+      "tram": "train"
+    },
+    "940GZZCRBEK": {
+      "tram": "train"
+    },
+    "940GZZCRBGV": {
+      "tram": "train"
+    },
+    "940GZZCRBIR": {
+      "tram": "train"
+    },
+    "940GZZCRBLA": {
+      "tram": "train"
+    },
+    "940GZZCRBRD": {
+      "tram": "train"
+    },
+    "940GZZCRCEN": {
+      "tram": "train"
+    },
+    "940GZZCRCHR": {
+      "tram": "train"
+    },
+    "940GZZCRCOO": {
+      "tram": "train"
+    },
+    "940GZZCRCTR": {
+      "tram": "train"
+    },
+    "940GZZCRDDR": {
+      "tram": "train"
+    },
+    "940GZZCRECR": {
+      "tram": "train"
+    },
+    "940GZZCRELM": {
+      "tram": "train"
+    },
+    "940GZZCRFLD": {
+      "tram": "train"
+    },
+    "940GZZCRGRA": {
+      "tram": "train"
+    },
+    "940GZZCRHAR": {
+      "tram": "train"
+    },
+    "940GZZCRKGH": {
+      "tram": "train"
+    },
+    "940GZZCRLEB": {
+      "tram": "train"
+    },
+    "940GZZCRLOY": {
+      "tram": "train"
+    },
+    "940GZZCRMCH": {
+      "tram": "train"
+    },
+    "940GZZCRMDN": {
+      "tram": "train"
+    },
+    "940GZZCRMJT": {
+      "tram": "train"
+    },
+    "940GZZCRMTP": {
+      "tram": "train"
+    },
+    "940GZZCRNWA": {
+      "tram": "train"
+    },
+    "940GZZCRPHI": {
+      "tram": "train"
+    },
+    "940GZZCRRVC": {
+      "tram": "train"
+    },
+    "940GZZCRSAN": {
+      "tram": "train"
+    },
+    "940GZZCRTPA": {
+      "tram": "train"
+    },
+    "940GZZCRWAD": {
+      "tram": "train"
+    },
+    "940GZZCRWAN": {
+      "tram": "train"
+    },
+    "940GZZCRWCR": {
+      "tram": "no"
+    },
+    "940GZZCRWEL": {
+      "tram": "train"
+    },
+    "940GZZCRWMB": {
+      "tram": "train"
+    },
+    "940GZZCRWOD": {
+      "tram": "train"
+    },
+    "940GZZDLABR": {
+      "dlr": "train"
+    },
+    "940GZZDLALL": {
+      "dlr": "train"
+    },
+    "940GZZDLBEC": {
+      "dlr": "train"
+    },
+    "940GZZDLBLA": {
+      "dlr": "train"
+    },
+    "940GZZDLBNK": {
+      "dlr": "train"
+    },
+    "940GZZDLBOW": {
+      "dlr": "train"
+    },
+    "940GZZDLBPK": {
+      "dlr": "train"
+    },
+    "940GZZDLCAN": {
+      "dlr": "train"
+    },
+    "940GZZDLCGT": {
+      "dlr": "train"
+    },
+    "940GZZDLCLA": {
+      "dlr": "train"
+    },
+    "940GZZDLCUS": {
+      "dlr": "train"
+    },
+    "940GZZDLCUT": {
+      "dlr": "train"
+    },
+    "940GZZDLCYP": {
+      "dlr": "train"
+    },
+    "940GZZDLDEP": {
+      "dlr": "train"
+    },
+    "940GZZDLDEV": {
+      "dlr": "train"
+    },
+    "940GZZDLEIN": {
+      "dlr": "train"
+    },
+    "940GZZDLELV": {
+      "dlr": "train"
+    },
+    "940GZZDLGAL": {
+      "dlr": "train"
+    },
+    "940GZZDLGRE": {
+      "dlr": "train"
+    },
+    "940GZZDLHEQ": {
+      "dlr": "train"
+    },
+    "940GZZDLISL": {
+      "dlr": "train"
+    },
+    "940GZZDLKGV": {
+      "dlr": "train"
+    },
+    "940GZZDLLCA": {
+      "dlr": "train"
+    },
+    "940GZZDLLDP": {
+      "dlr": "train"
+    },
+    "940GZZDLLEW": {
+      "dlr": "train"
+    },
+    "940GZZDLLIM": {
+      "dlr": "train"
+    },
+    "940GZZDLMUD": {
+      "dlr": "train"
+    },
+    "940GZZDLPDK": {
+      "dlr": "train"
+    },
+    "940GZZDLPOP": {
+      "dlr": "train"
+    },
+    "940GZZDLPRE": {
+      "dlr": "train"
+    },
+    "940GZZDLPUD": {
+      "dlr": "train"
+    },
+    "940GZZDLRAL": {
+      "dlr": "train"
+    },
+    "940GZZDLRVC": {
+      "dlr": "train"
+    },
+    "940GZZDLSHA": {
+      "dlr": "train"
+    },
+    "940GZZDLSHS": {
+      "dlr": "train"
+    },
+    "940GZZDLSIT": {
+      "dlr": "train"
+    },
+    "940GZZDLSOQ": {
+      "dlr": "train"
+    },
+    "940GZZDLSTD": {
+      "dlr": "train"
+    },
+    "940GZZDLSTL": {
+      "dlr": "train"
+    },
+    "940GZZDLTWG": {
+      "dlr": "train"
+    },
+    "940GZZDLWFE": {
+      "dlr": "train"
+    },
+    "940GZZDLWHM": {
+      "dlr": "train"
+    },
+    "940GZZDLWIQ": {
+      "dlr": "train"
+    },
+    "940GZZDLWLA": {
+      "dlr": "train"
+    },
+    "940GZZDLWSV": {
+      "dlr": "train"
+    },
+    "940GZZLUACT": {
+      "district": "platform",
+      "piccadilly": "platform"
+    },
+    "940GZZLUACY": {
+      "northern": "no"
+    },
+    "940GZZLUADE": {
+      "district": "no",
+      "hammersmith-city": "no"
+    },
+    "940GZZLUAGL": {
+      "northern": "no"
+    },
+    "940GZZLUALD": {
+      "circle": "no",
+      "metropolitan": "no"
+    },
+    "940GZZLUALP": {
+      "piccadilly": "no"
+    },
+    "940GZZLUAMS": {
+      "metropolitan": "train"
+    },
+    "940GZZLUASG": {
+      "piccadilly": "no"
+    },
+    "940GZZLUASL": {
+      "piccadilly": "no"
+    },
+    "940GZZLUBBB": {
+      "district": "platform",
+      "hammersmith-city": "platform"
+    },
+    "940GZZLUBBN": {
+      "circle": "train",
+      "hammersmith-city": "train",
+      "metropolitan": "train"
+    },
+    "940GZZLUBDS": {
+      "piccadilly": "no"
+    },
+    "940GZZLUBEC": {
+      "district": "no"
+    },
+    "940GZZLUBKE": {
+      "central": "platform"
+    },
+    "940GZZLUBKF": {
+      "circle": "platform",
+      "district": "platform"
+    },
+    "940GZZLUBKG": {
+      "district": "platform",
+      "hammersmith-city": "platform"
+    },
+    "940GZZLUBKH": {
+      "central": "platform"
+    },
+    "940GZZLUBLG": {
+      "central": "no"
+    },
+    "940GZZLUBLM": {
+      "northern": "no"
+    },
+    "940GZZLUBLR": {
+      "victoria": "no"
+    },
+    "940GZZLUBMY": {
+      "jubilee": "platform"
+    },
+    "940GZZLUBND": {
+      "central": "platform",
+      "jubilee": "train"
+    },
+    "940GZZLUBNK": {
+      "central": "no",
+      "northern": "train",
+      "waterloo-city": "platform"
+    },
+    "940GZZLUBOR": {
+      "northern": "train"
+    },
+    "940GZZLUBOS": {
+      "piccadilly": "no"
+    },
+    "940GZZLUBSC": {
+      "district": "no",
+      "piccadilly": "no"
+    },
+    "940GZZLUBST": {
+      "bakerloo": "no",
+      "circle": "no",
+      "hammersmith-city": "no",
+      "jubilee": "no",
+      "metropolitan": "no"
+    },
+    "940GZZLUBTK": {
+      "northern": "no"
+    },
+    "940GZZLUBTX": {
+      "northern": "no"
+    },
+    "940GZZLUBWR": {
+      "district": "no",
+      "hammersmith-city": "no"
+    },
+    "940GZZLUBWT": {
+      "circle": "no",
+      "district": "no"
+    },
+    "940GZZLUBXN": {
+      "victoria": "train"
+    },
+    "940GZZLUBZP": {
+      "northern": "no"
+    },
+    "940GZZLUCAL": {
+      "metropolitan": "platform"
+    },
+    "940GZZLUCAR": {
+      "piccadilly": "train"
+    },
+    "940GZZLUCFM": {
+      "northern": "no"
+    },
+    "940GZZLUCGN": {
+      "piccadilly": "no"
+    },
+    "940GZZLUCGT": {
+      "jubilee": "platform"
+    },
+    "940GZZLUCHL": {
+      "central": "no"
+    },
+    "940GZZLUCHX": {
+      "bakerloo": "no",
+      "northern": "no"
+    },
+    "940GZZLUCKS": {
+      "piccadilly": "platform"
+    },
+    "940GZZLUCND": {
+      "northern": "train"
+    },
+    "940GZZLUCPC": {
+      "northern": "no"
+    },
+    "940GZZLUCPK": {
+      "jubilee": "no"
+    },
+    "940GZZLUCPN": {
+      "northern": "no"
+    },
+    "940GZZLUCPS": {
+      "northern": "no"
+    },
+    "940GZZLUCSD": {
+      "northern": "no"
+    },
+    "940GZZLUCSM": {
+      "metropolitan": "platform"
+    },
+    "940GZZLUCST": {
+      "circle": "platform",
+      "district": "platform"
+    },
+    "940GZZLUCTN": {
+      "northern": "no"
+    },
+    "940GZZLUCWL": {
+      "central": "no"
+    },
+    "940GZZLUCWP": {
+      "district": "no"
+    },
+    "940GZZLUCWR": {
+      "jubilee": "platform"
+    },
+    "940GZZLUCXY": {
+      "metropolitan": "no"
+    },
+    "940GZZLUCYD": {
+      "metropolitan": "platform"
+    },
+    "940GZZLUCYF": {
+      "jubilee": "platform"
+    },
+    "940GZZLUDBN": {
+      "central": "platform"
+    },
+    "940GZZLUDGE": {
+      "district": "no"
+    },
+    "940GZZLUDGY": {
+      "district": "platform"
+    },
+    "940GZZLUDOH": {
+      "jubilee": "no"
+    },
+    "940GZZLUEAC": {
+      "bakerloo": "no",
+      "northern": "train"
+    },
+    "940GZZLUEAE": {
+      "metropolitan": "no",
+      "piccadilly": "no"
+    },
+    "940GZZLUEAN": {
+      "central": "no"
+    },
+    "940GZZLUEBY": {
+      "central": "platform",
+      "district": "train"
+    },
+    "940GZZLUECM": {
+      "district": "no",
+      "piccadilly": "no"
+    },
+    "940GZZLUECT": {
+      "district": "train",
+      "piccadilly": "train"
+    },
+    "940GZZLUEFY": {
+      "northern": "no"
+    },
+    "940GZZLUEGW": {
+      "northern": "train"
+    },
+    "940GZZLUEHM": {
+      "district": "train",
+      "hammersmith-city": "train"
+    },
+    "940GZZLUEMB": {
+      "bakerloo": "no",
+      "circle": "no",
+      "district": "no",
+      "northern": "no"
+    },
+    "940GZZLUEPG": {
+      "central": "platform"
+    },
+    "940GZZLUEPK": {
+      "district": "train"
+    },
+    "940GZZLUEPY": {
+      "district": "no"
+    },
+    "940GZZLUERB": {
+      "bakerloo": "no"
+    },
+    "940GZZLUERC": {
+      "circle": "no",
+      "district": "no",
+      "hammersmith-city": "no"
+    },
+    "940GZZLUESQ": {
+      "circle": "train",
+      "hammersmith-city": "train",
+      "metropolitan": "train"
+    },
+    "940GZZLUEUS": {
+      "northern": "no",
+      "victoria": "no"
+    },
+    "940GZZLUFBY": {
+      "district": "platform"
+    },
+    "940GZZLUFCN": {
+      "circle": "platform",
+      "hammersmith-city": "platform",
+      "metropolitan": "platform"
+    },
+    "940GZZLUFLP": {
+      "central": "no"
+    },
+    "940GZZLUFPK": {
+      "piccadilly": "train",
+      "victoria": "train"
+    },
+    "940GZZLUFYC": {
+      "northern": "train"
+    },
+    "940GZZLUFYR": {
+      "jubilee": "no",
+      "metropolitan": "no"
+    },
+    "940GZZLUGBY": {
+      "district": "no"
+    },
+    "940GZZLUGDG": {
+      "northern": "no"
+    },
+    "940GZZLUGFD": {
+      "central": "platform"
+    },
+    "940GZZLUGGH": {
+      "central": "no"
+    },
+    "940GZZLUGGN": {
+      "northern": "platform"
+    },
+    "940GZZLUGHK": {
+      "circle": "no",
+      "hammersmith-city": "no"
+    },
+    "940GZZLUGPK": {
+      "jubilee": "train",
+      "piccadilly": "train",
+      "victoria": "train"
+    },
+    "940GZZLUGPS": {
+      "circle": "no",
+      "hammersmith-city": "no",
+      "metropolitan": "no"
+    },
+    "940GZZLUGTH": {
+      "central": "no"
+    },
+    "940GZZLUGTR": {
+      "circle": "no",
+      "district": "no",
+      "piccadilly": "no"
+    },
+    "940GZZLUHAI": {
+      "victoria": "no"
+    },
+    "940GZZLUHAW": {
+      "bakerloo": "platform"
+    },
+    "940GZZLUHBN": {
+      "central": "no",
+      "piccadilly": "no"
+    },
+    "940GZZLUHBT": {
+      "northern": "platform"
+    },
+    "940GZZLUHCH": {
+      "district": "no"
+    },
+    "940GZZLUHCL": {
+      "northern": "train"
+    },
+    "940GZZLUHGD": {
+      "metropolitan": "platform",
+      "piccadilly": "platform"
+    },
+    "940GZZLUHGR": {
+      "central": "no"
+    },
+    "940GZZLUHGT": {
+      "northern": "no"
+    },
+    "940GZZLUHLT": {
+      "central": "platform"
+    },
+    "940GZZLUHNX": {
+      "piccadilly": "no"
+    },
+    "940GZZLUHOH": {
+      "metropolitan": "train"
+    },
+    "940GZZLUHPC": {
+      "piccadilly": "no"
+    },
+    "940GZZLUHPK": {
+      "central": "no"
+    },
+    "940GZZLUHR4": {
+      "piccadilly": "train"
+    },
+    "940GZZLUHR5": {
+      "piccadilly": "platform"
+    },
+    "940GZZLUHRC": {
+      "piccadilly": "train"
+    },
+    "940GZZLUHSC": {
+      "circle": "train",
+      "hammersmith-city": "train"
+    },
+    "940GZZLUHSD": {
+      "district": "train",
+      "piccadilly": "train"
+    },
+    "940GZZLUHSK": {
+      "circle": "no",
+      "district": "no"
+    },
+    "940GZZLUHSN": {
+      "bakerloo": "no"
+    },
+    "940GZZLUHTD": {
+      "northern": "no"
+    },
+    "940GZZLUHWC": {
+      "piccadilly": "no"
+    },
+    "940GZZLUHWE": {
+      "piccadilly": "platform"
+    },
+    "940GZZLUHWT": {
+      "piccadilly": "train"
+    },
+    "940GZZLUHWY": {
+      "piccadilly": "no"
+    },
+    "940GZZLUICK": {
+      "metropolitan": "platform",
+      "piccadilly": "platform"
+    },
+    "940GZZLUKBN": {
+      "jubilee": "platform"
+    },
+    "940GZZLUKBY": {
+      "jubilee": "train"
+    },
+    "940GZZLUKEN": {
+      "bakerloo": "no"
+    },
+    "940GZZLUKNB": {
+      "piccadilly": "platform"
+    },
+    "940GZZLUKNG": {
+      "northern": "no"
+    },
+    "940GZZLUKOY": {
+      "district": "platform"
+    },
+    "940GZZLUKPK": {
+      "bakerloo": "no"
+    },
+    "940GZZLUKSH": {
+      "northern": "no"
+    },
+    "940GZZLUKSL": {
+      "bakerloo": "no"
+    },
+    "940GZZLUKSX": {
+      "circle": "train",
+      "hammersmith-city": "train",
+      "metropolitan": "train",
+      "northern": "train",
+      "piccadilly": "train",
+      "victoria": "train"
+    },
+    "940GZZLUKWG": {
+      "district": "platform"
+    },
+    "940GZZLULAD": {
+      "circle": "no",
+      "hammersmith-city": "no"
+    },
+    "940GZZLULBN": {
+      "bakerloo": "no"
+    },
+    "940GZZLULGN": {
+      "central": "no"
+    },
+    "940GZZLULGT": {
+      "central": "no"
+    },
+    "940GZZLULNB": {
+      "jubilee": "train",
+      "northern": "train"
+    },
+    "940GZZLULRD": {
+      "circle": "no",
+      "hammersmith-city": "no"
+    },
+    "940GZZLULSQ": {
+      "northern": "no",
+      "piccadilly": "no"
+    },
+    "940GZZLULVT": {
+      "central": "no",
+      "circle": "train",
+      "hammersmith-city": "train",
+      "metropolitan": "train"
+    },
+    "940GZZLULYN": {
+      "central": "no"
+    },
+    "940GZZLULYS": {
+      "central": "no"
+    },
+    "940GZZLUMBA": {
+      "central": "no"
+    },
+    "940GZZLUMDN": {
+      "northern": "train"
+    },
+    "940GZZLUMED": {
+      "central": "no",
+      "district": "no",
+      "hammersmith-city": "no"
+    },
+    "940GZZLUMGT": {
+      "circle": "platform",
+      "hammersmith-city": "platform",
+      "metropolitan": "platform",
+      "northern": "platform"
+    },
+    "940GZZLUMHL": {
+      "northern": "platform"
+    },
+    "940GZZLUMMT": {
+      "circle": "no",
+      "district": "no"
+    },
+    "940GZZLUMPK": {
+      "metropolitan": "no"
+    },
+    "940GZZLUMRH": {
+      "piccadilly": "no"
+    },
+    "940GZZLUMSH": {
+      "circle": "no",
+      "district": "no"
+    },
+    "940GZZLUMTC": {
+      "northern": "no"
+    },
+    "940GZZLUMVL": {
+      "bakerloo": "no"
+    },
+    "940GZZLUMYB": {
+      "bakerloo": "no"
+    },
+    "940GZZLUNAN": {
+      "central": "no"
+    },
+    "940GZZLUNBP": {
+      "central": "platform"
+    },
+    "940GZZLUNDN": {
+      "jubilee": "no"
+    },
+    "940GZZLUNEN": {
+      "piccadilly": "no"
+    },
+    "940GZZLUNFD": {
+      "piccadilly": "no"
+    },
+    "940GZZLUNGW": {
+      "jubilee": "platform"
+    },
+    "940GZZLUNHA": {
+      "metropolitan": "no"
+    },
+    "940GZZLUNHG": {
+      "central": "no",
+      "circle": "no",
+      "district": "no"
+    },
+    "940GZZLUNHT": {
+      "central": "train"
+    },
+    "940GZZLUNKP": {
+      "metropolitan": "no"
+    },
+    "940GZZLUNOW": {
+      "metropolitan": "no"
+    },
+    "940GZZLUNWH": {
+      "metropolitan": "no"
+    },
+    "940GZZLUNWY": {
+      "bakerloo": "no"
+    },
+    "940GZZLUOAK": {
+      "piccadilly": "train"
+    },
+    "940GZZLUODS": {
+      "northern": "no"
+    },
+    "940GZZLUOSY": {
+      "piccadilly": "platform"
+    },
+    "940GZZLUOVL": {
+      "northern": "no"
+    },
+    "940GZZLUOXC": {
+      "bakerloo": "no",
+      "central": "no",
+      "victoria": "no"
+    },
+    "940GZZLUPAC": {
+      "bakerloo": "platform",
+      "circle": "platform",
+      "district": "platform"
+    },
+    "940GZZLUPAH": {
+      "circle": "train",
+      "hammersmith-city": "train"
+    },
+    "940GZZLUPCC": {
+      "bakerloo": "no",
+      "piccadilly": "no"
+    },
+    "940GZZLUPCO": {
+      "victoria": "no"
+    },
+    "940GZZLUPKR": {
+      "piccadilly": "no"
+    },
+    "940GZZLUPLW": {
+      "district": "no",
+      "hammersmith-city": "no"
+    },
+    "940GZZLUPNR": {
+      "metropolitan": "train"
+    },
+    "940GZZLUPRD": {
+      "metropolitan": "no"
+    },
+    "940GZZLUPSG": {
+      "district": "no"
+    },
+    "940GZZLUPVL": {
+      "central": "no"
+    },
+    "940GZZLUPYB": {
+      "district": "no"
+    },
+    "940GZZLUQBY": {
+      "jubilee": "no"
+    },
+    "940GZZLUQPS": {
+      "bakerloo": "no"
+    },
+    "940GZZLUQWY": {
+      "central": "no"
+    },
+    "940GZZLURBG": {
+      "central": "no"
+    },
+    "940GZZLURGP": {
+      "bakerloo": "no"
+    },
+    "940GZZLURKW": {
+      "metropolitan": "platform"
+    },
+    "940GZZLURMD": {
+      "district": "platform"
+    },
+    "940GZZLURSG": {
+      "central": "no"
+    },
+    "940GZZLURSM": {
+      "metropolitan": "no",
+      "piccadilly": "no"
+    },
+    "940GZZLURSP": {
+      "metropolitan": "platform",
+      "piccadilly": "platform"
+    },
+    "940GZZLURSQ": {
+      "piccadilly": "no"
+    },
+    "940GZZLURVP": {
+      "district": "no"
+    },
+    "940GZZLURVY": {
+      "central": "platform"
+    },
+    "940GZZLURYL": {
+      "metropolitan": "no",
+      "piccadilly": "no"
+    },
+    "940GZZLURYO": {
+      "circle": "no",
+      "hammersmith-city": "no"
+    },
+    "940GZZLUSBC": {
+      "central": "no"
+    },
+    "940GZZLUSBM": {
+      "circle": "no",
+      "hammersmith-city": "no"
+    },
+    "940GZZLUSEA": {
+      "piccadilly": "no"
+    },
+    "940GZZLUSFB": {
+      "district": "no"
+    },
+    "940GZZLUSFS": {
+      "district": "platform"
+    },
+    "940GZZLUSGN": {
+      "district": "no",
+      "hammersmith-city": "no"
+    },
+    "940GZZLUSGP": {
+      "bakerloo": "no"
+    },
+    "940GZZLUSGT": {
+      "piccadilly": "no"
+    },
+    "940GZZLUSHH": {
+      "piccadilly": "no"
+    },
+    "940GZZLUSJP": {
+      "circle": "no",
+      "district": "no"
+    },
+    "940GZZLUSJW": {
+      "jubilee": "no"
+    },
+    "940GZZLUSKS": {
+      "circle": "no",
+      "district": "no",
+      "piccadilly": "no"
+    },
+    "940GZZLUSKT": {
+      "bakerloo": "no"
+    },
+    "940GZZLUSKW": {
+      "northern": "no",
+      "victoria": "no"
+    },
+    "940GZZLUSNB": {
+      "central": "no"
+    },
+    "940GZZLUSPU": {
+      "central": "no"
+    },
+    "940GZZLUSRP": {
+      "central": "no"
+    },
+    "940GZZLUSSQ": {
+      "circle": "no",
+      "district": "no"
+    },
+    "940GZZLUSTD": {
+      "central": "platform",
+      "jubilee": "platform"
+    },
+    "940GZZLUSTM": {
+      "jubilee": "platform"
+    },
+    "940GZZLUSUH": {
+      "piccadilly": "platform"
+    },
+    "940GZZLUSUT": {
+      "piccadilly": "platform"
+    },
+    "940GZZLUSVS": {
+      "victoria": "no"
+    },
+    "940GZZLUSWC": {
+      "jubilee": "no"
+    },
+    "940GZZLUSWF": {
+      "central": "platform"
+    },
+    "940GZZLUSWK": {
+      "jubilee": "platform"
+    },
+    "940GZZLUSWN": {
+      "northern": "no"
+    },
+    "940GZZLUTAW": {
+      "northern": "no"
+    },
+    "940GZZLUTBC": {
+      "northern": "no"
+    },
+    "940GZZLUTBY": {
+      "northern": "no"
+    },
+    "940GZZLUTCR": {
+      "central": "platform",
+      "northern": "train"
+    },
+    "940GZZLUTFP": {
+      "northern": "no"
+    },
+    "940GZZLUTHB": {
+      "central": "platform"
+    },
+    "940GZZLUTMH": {
+      "victoria": "train"
+    },
+    "940GZZLUTMP": {
+      "circle": "no",
+      "district": "no"
+    },
+    "940GZZLUTNG": {
+      "district": "no",
+      "piccadilly": "no"
+    },
+    "940GZZLUTPN": {
+      "piccadilly": "no"
+    },
+    "940GZZLUTWH": {
+      "circle": "platform",
+      "district": "platform"
+    },
+    "940GZZLUUPB": {
+      "district": "no"
+    },
+    "940GZZLUUPK": {
+      "district": "no",
+      "hammersmith-city": "no"
+    },
+    "940GZZLUUPM": {
+      "district": "platform"
+    },
+    "940GZZLUUPY": {
+      "district": "platform"
+    },
+    "940GZZLUUXB": {
+      "metropolitan": "platform",
+      "piccadilly": "platform"
+    },
+    "940GZZLUVIC": {
+      "circle": "platform",
+      "district": "platform",
+      "victoria": "train"
+    },
+    "940GZZLUVXL": {
+      "victoria": "train"
+    },
+    "940GZZLUWAF": {
+      "metropolitan": "no"
+    },
+    "940GZZLUWBN": {
+      "district": "platform"
+    },
+    "940GZZLUWCY": {
+      "central": "no"
+    },
+    "940GZZLUWFN": {
+      "northern": "platform"
+    },
+    "940GZZLUWHM": {
+      "district": "platform",
+      "hammersmith-city": "platform",
+      "jubilee": "platform"
+    },
+    "940GZZLUWHP": {
+      "jubilee": "no"
+    },
+    "940GZZLUWHW": {
+      "metropolitan": "no"
+    },
+    "940GZZLUWIG": {
+      "jubilee": "no"
+    },
+    "940GZZLUWIM": {
+      "district": "train"
+    },
+    "940GZZLUWIP": {
+      "district": "platform"
+    },
+    "940GZZLUWJN": {
+      "bakerloo": "platform"
+    },
+    "940GZZLUWKA": {
+      "bakerloo": "no"
+    },
+    "940GZZLUWKN": {
+      "district": "no"
+    },
+    "940GZZLUWLA": {
+      "circle": "platform",
+      "hammersmith-city": "platform"
+    },
+    "940GZZLUWLO": {
+      "bakerloo": "no",
+      "jubilee": "platform",
+      "northern": "no",
+      "waterloo-city": "platform"
+    },
+    "940GZZLUWOF": {
+      "central": "platform"
+    },
+    "940GZZLUWOG": {
+      "piccadilly": "no"
+    },
+    "940GZZLUWOP": {
+      "northern": "train"
+    },
+    "940GZZLUWPL": {
+      "district": "train",
+      "hammersmith-city": "train"
+    },
+    "940GZZLUWRP": {
+      "central": "no"
+    },
+    "940GZZLUWRR": {
+      "northern": "no",
+      "victoria": "no"
+    },
+    "940GZZLUWSD": {
+      "central": "no"
+    },
+    "940GZZLUWSM": {
+      "circle": "platform",
+      "district": "platform",
+      "jubilee": "platform"
+    },
+    "940GZZLUWSP": {
+      "circle": "no",
+      "hammersmith-city": "no"
+    },
+    "940GZZLUWTA": {
+      "central": "no"
+    },
+    "940GZZLUWWL": {
+      "victoria": "no"
+    },
+    "940GZZLUWYC": {
+      "bakerloo": "platform"
+    },
+    "940GZZLUWYP": {
+      "jubilee": "train",
+      "metropolitan": "train"
+    },
+    "940GZZNEUGST": {
+      "northern": "platform"
+    }
+  }
+}
